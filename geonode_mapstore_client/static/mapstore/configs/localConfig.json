@@ -563,9 +563,7 @@
                             "labelId": "gnviewer.resource",
                             "showPendingChangesIcon": true,
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "dataset-view-navbar-resource"
-                            },
+                            "data-ms-id": "dataset-view-navbar-resource",
                             "disableIf": "{not canInteractResource(state('isNewResource'), state('gnResourceData'), state('user'))}",
                             "items": [
                                 {
@@ -595,9 +593,7 @@
                         {
                             "labelId": "gnviewer.view",
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "dataset-view-navbar-view"
-                            },
+                            "data-ms-id": "dataset-view-navbar-view",
                             "items": [
                                 {
                                     "type": "plugin",
@@ -613,9 +609,7 @@
                                     "type": "link",
                                     "href": "{getEditDataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.viewData",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-navbar-view-data"
-                                    },
+                                    "data-ms-id": "dataset-view-navbar-view-data",
                                     "disableIf": "{not hasData(state('gnResourceData'), state('selectedLayerPermissions'))}"
                                 }
                             ]
@@ -623,27 +617,21 @@
                         {
                             "labelId": "gnviewer.edit",
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "dataset-view-navbar-edit"
-                            },
+                            "data-ms-id": "dataset-view-navbar-edit",
                             "disableIf": "{not canEditResource(state('isNewResource'), state('gnResourceData'))}",
                             "items": [
                                 {
                                     "type": "link",
                                     "href": "{getEditDataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editData",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-navbar-edit-data"
-                                    },
+                                    "data-ms-id": "dataset-view-navbar-edit-data",
                                     "disableIf": "{not canEditDatasetData(state('gnResourceData'))}"
                                 },
                                 {
                                     "type": "link",
                                     "href": "{getEditStyleUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editStyle",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-navbar-edit-style"
-                                    },
+                                    "data-ms-id": "dataset-view-navbar-edit-style",
                                     "disableIf": "{not canEditDatasetStyle(state('gnResourceData'))}"
                                 },
                                 {
@@ -656,18 +644,14 @@
                                     "type": "link",
                                     "href": "{getEditSettingsUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.layerSettings.title",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-navbar-edit-map-layer-settings"
-                                    },
+                                    "data-ms-id": "dataset-view-navbar-edit-map-layer-settings",
                                     "disableIf": "{not canEditDatasetStyle(state('gnResourceData'))}"
                                 },
                                 {
                                     "type": "link",
                                     "href": "{getMetadataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editMetadata",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-navbar-edit-metadata"
-                                    }
+                                    "data-ms-id": "dataset-view-navbar-edit-metadata"
                                 },
                                 {
                                     "type": "plugin",
@@ -686,9 +670,7 @@
                         {
                             "labelId": "gnviewer.download",
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "dataset-view-navbar-download"
-                            },
+                            "data-ms-id": "dataset-view-navbar-download",
                             "items": [
                                 {
                                     "type": "plugin",
@@ -727,9 +709,7 @@
                             "type": "link",
                             "href": "{getCreateNewMapLink(state('gnResourceData'))}",
                             "labelId": "gnviewer.createMap",
-                            "menuItemAttributes": {
-                                "data-ms-id": "dataset-view-navbar-createmap"
-                            },
+                            "data-ms-id": "dataset-view-navbar-createmap",
                             "disableIf": "{not canAddResource(state('user'))}"
                         }
                     ]
@@ -1919,9 +1899,7 @@
                             "labelId": "gnviewer.resource",
                             "showPendingChangesIcon": true,
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "map-view-navbar-resource"
-                            },
+                            "data-ms-id": "map-view-navbar-resource",
                             "disableIf": "{not canInteractResource(state('isNewResource'), state('gnResourceData'), state('user'))}",
                             "items": [
                                 {
@@ -1969,9 +1947,7 @@
                                     "type": "link",
                                     "href": "{getMetadataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editMetadata",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "dataset-view-edit-metadata"
-                                    }
+                                    "data-ms-id": "dataset-view-edit-metadata"
                                 },
                                 {
                                     "type": "divider",
@@ -2698,9 +2674,7 @@
                             "labelId": "gnviewer.resource",
                             "showPendingChangesIcon": true,
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "geostory-view-navbar-resource"
-                            },
+                            "data-ms-id": "geostory-view-navbar-resource",
                             "disableIf": "{not canInteractResource(state('isNewResource'), state('gnResourceData'), state('user'))}",
                             "items": [
                                 {
@@ -2751,18 +2725,14 @@
                         {
                             "labelId": "gnviewer.edit",
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "geostory-view-navbar-edit"
-                            },
+                            "data-ms-id": "geostory-view-navbar-edit",
                             "disableIf": "{not canEditExistingResource(state('isNewResource'), state('gnResourceData'))}",
                             "items": [
                                 {
                                     "type": "link",
                                     "href": "{getMetadataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editMetadata",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "geostory-view-navbar-edit-metadata"
-                                    }
+                                    "data-ms-id": "geostory-view-navbar-edit-metadata"
                                 }
                             ]
                         },
@@ -2895,9 +2865,7 @@
                             "labelId": "gnviewer.resource",
                             "type": "dropdown",
                             "showPendingChangesIcon": true,
-                            "toggleAttributes": {
-                                "data-ms-id": "document-view-navbar-resource"
-                            },
+                            "data-ms-id": "document-view-navbar-resource",
                             "disableIf": "{not canManageDocument(state('isNewResource'), state('gnResourceData'), state('user'), state('selectedLayerPermissions'))}",
                             "items": [
                                 {
@@ -2938,18 +2906,14 @@
                         {
                             "labelId": "gnviewer.edit",
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "document-view-navbar-edit"
-                            },
+                            "data-ms-id": "document-view-navbar-edit",
                             "disableIf": "{not canEditExistingResource(state('isNewResource'), state('gnResourceData'))}",
                             "items": [
                                 {
                                     "type": "link",
                                     "href": "{getMetadataUrl(state('gnResourceData'))}",
                                     "labelId": "gnviewer.editMetadata",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "document-view-navbar-edit-metadata"
-                                    }
+                                    "data-ms-id": "document-view-navbar-edit-metadata"
                                 }
                             ]
                         },
@@ -3027,9 +2991,7 @@
                             "labelId": "gnviewer.resource",
                             "type": "dropdown",
                             "showPendingChangesIcon": true,
-                            "toggleAttributes": {
-                                "data-ms-id": "dashboard-view-navbar-resource"
-                            },
+                            "data-ms-id": "dashboard-view-navbar-resource",
                             "disableIf": "{not canInteractResource(state('isNewResource'), state('gnResourceData'), state('user'))}",
                             "items": [
                                 {
@@ -3784,9 +3746,7 @@
                             "disableIf": "{not canCreateResourceFromCatalog(state('settings'), state('user'))}",
                             "type": "dropdown",
                             "variant": "primary",
-                            "toggleAttributes": {
-                                "data-ms-id": "btn-add-resource"
-                            },
+                            "data-ms-id": "btn-add-resource",
                             "noCaret": true,
                             "items": [
                                 {
@@ -3794,27 +3754,21 @@
                                     "value": "layer",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/upload/dataset')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-upload-dataset"
-                                    }
+                                    "data-ms-id": "btn-add-resource-upload-dataset"
                                 },
                                 {
                                     "labelId": "gnhome.uploadDocument",
                                     "value": "document",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/upload/document')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-upload-document"
-                                    }
+                                    "data-ms-id": "btn-add-resource-upload-document"
                                 },
                                 {
                                     "labelId": "gnhome.createDataset",
                                     "value": "layer",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/create/dataset')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-create-dataset"
-                                    },
+                                    "data-ms-id": "btn-add-resource-create-dataset",
                                     "disableIf": "{not canCreateLayer(state('settings'))}"
                                 },
                                 {
@@ -3822,36 +3776,28 @@
                                     "value": "map",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/map/new')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-create-map"
-                                    }
+                                    "data-ms-id": "btn-add-resource-create-map"
                                 },
                                 {
                                     "labelId": "gnhome.createGeostory",
                                     "value": "geostory",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/geostory/new')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-create-geostory"
-                                    }
+                                    "data-ms-id": "btn-add-resource-create-geostory"
                                 },
                                 {
                                     "labelId": "gnhome.createDashboard",
                                     "value": "dashboard",
                                     "type": "link",
                                     "href": "{getCataloguePath('/catalogue/#/dashboard/new')}",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-create-dashboard"
-                                    }
+                                    "data-ms-id": "btn-add-resource-create-dashboard"
                                 },
                                 {
                                     "labelId": "gnhome.remoteServices",
                                     "value": "remote",
                                     "type": "link",
                                     "href": "/services/?limit=5",
-                                    "menuItemAttributes": {
-                                        "data-ms-id": "btn-add-resource-remote-services"
-                                    }
+                                    "data-ms-id": "btn-add-resource-remote-services"
                                 }
                             ]
                         }
@@ -4056,9 +4002,7 @@
                             "labelId": "gnviewer.resource",
                             "showPendingChangesIcon": true,
                             "type": "dropdown",
-                            "toggleAttributes": {
-                                "data-ms-id": "viewer-navbar-resource"
-                            },
+                            "data-ms-id": "viewer-navbar-resource",
                             "disableIf": "{not canInteractResource(state('isNewResource'), state('gnResourceData'), state('user'))}",
                             "items": [
                                 {
