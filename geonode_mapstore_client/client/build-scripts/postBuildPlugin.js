@@ -6,7 +6,6 @@ const UNUSED_OUTPUT_DIRECTORIES = [
     'bootstrap',
     'react-nouislider',
     'web-ifc',
-    'MapStore2',
     'node_modules'
 ];
 
