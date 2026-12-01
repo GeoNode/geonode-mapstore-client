@@ -122,6 +122,7 @@ function SaveModal({
                     <Form onSubmit={(e) => e.preventDefault()}>
                         <FormGroup
                             validationState={nameValidation}
+                            className="_padding-lr-sm"
                         >
                             <ControlLabel>
                                 <Message msgId="gnviewer.title" />
