@@ -178,6 +178,8 @@
             "goBackTo": "< Voltar para { resourceName }",
             "uploadImage": "Clique para carregar uma imagem",
             "save": "Salvar",
+            "newVersion": "Nova versão",
+            "create": "Criar",
             "sync": "Sincronizar",
             "close": "Fechar",
             "share": "Compartilhar",
