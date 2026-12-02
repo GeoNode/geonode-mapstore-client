@@ -272,6 +272,57 @@
 
     })();
 </script>
+{% comment %}
+    Filter the features displayed by GeoServer layers using the cql_filter url parameter, eg.
+    /catalogue/#/dataset/1?cql_filter=fid=1
+    /catalogue/#/dataset/1?CQL_FILTER=fid=1
+    /geoserver/namespace:layer/embed?cql_filter=fid=1
+    It is kept outside of the override_local_config block so it is not lost when the block is overridden
+{% endcomment %}
+<script>
+    (function() {
+
+        function getCqlFilter() {
+            const getFromQuery = function(query) {
+                const params = new URLSearchParams(query);
+                return params.get('cql_filter') || params.get('CQL_FILTER');
+            };
+            let cqlFilter = getFromQuery(window.location.search);
+            // the parameter can be part of the hash fragment, eg. #/dataset/1?cql_filter=fid=1
+            if (!cqlFilter && window.location.hash.indexOf('?') !== -1) {
+                cqlFilter = getFromQuery(window.location.hash.split('?')[1]);
+            }
+            return cqlFilter;
+        }
+
+        const cqlFilter = getCqlFilter();
+        if (!cqlFilter) {
+            return;
+        }
+
+        function addCqlFilterToUrl(url) {
+            if (typeof url !== 'string' || url.indexOf('geoserver') === -1 || /[?&]cql_filter=/i.test(url)) {
+                return url;
+            }
+            const separator = url.indexOf('?') !== -1 ? '&' : '?';
+            return url + separator + 'CQL_FILTER=' + encodeURIComponent(cqlFilter);
+        }
+
+        // WMS tiles are loaded as images, so the filter is added when the src of the image is set
+        const imageSrcDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+        if (imageSrcDescriptor && imageSrcDescriptor.set) {
+            Object.defineProperty(HTMLImageElement.prototype, 'src', {
+                get: imageSrcDescriptor.get,
+                set: function(value) {
+                    imageSrcDescriptor.set.call(this, addCqlFilterToUrl(value));
+                },
+                enumerable: true,
+                configurable: true
+            });
+        }
+
+    })();
+</script>
 {% block override_local_config %}
 {% comment %}
 <script>
