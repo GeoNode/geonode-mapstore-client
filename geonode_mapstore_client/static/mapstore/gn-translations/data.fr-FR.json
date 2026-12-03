@@ -184,6 +184,8 @@
             "goBackTo": "< Retourner a { resourceName }",
             "uploadImage": "Cliquez pour télécharger une image",
             "save": "Enregistrer",
+            "newVersion": "Nouvelle version",
+            "create": "Créer",
             "sync": "Synchroniser",
             "close": "Fermer",
             "share": "Partager",

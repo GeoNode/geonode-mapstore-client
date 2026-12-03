@@ -183,6 +183,8 @@
             "goBackTo": "< Go back to { resourceName }",
             "uploadImage": "Click to upload an image",
             "save": "Save",
+            "newVersion": "New Version",
+            "create": "Create",
             "sync": "Sync",
             "close": "Close",
             "share": "Share",

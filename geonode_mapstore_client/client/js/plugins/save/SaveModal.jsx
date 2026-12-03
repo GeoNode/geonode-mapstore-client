@@ -21,6 +21,7 @@ function SaveModal({
     error,
     success,
     labelId,
+    titleLabelId,
     resource,
     contentId,
     saving,
@@ -84,7 +85,7 @@ function SaveModal({
             }
             }>
                 <ResizableModal
-                    title={<Message msgId={labelId}/>}
+                    title={<Message msgId={titleLabelId || labelId}/>}
                     show={enabled}
                     fitContent
                     clickOutEnabled={false}
@@ -121,6 +122,7 @@ function SaveModal({
                     <Form onSubmit={(e) => e.preventDefault()}>
                         <FormGroup
                             validationState={nameValidation}
+                            className="_padding-lr-sm"
                         >
                             <ControlLabel>
                                 <Message msgId="gnviewer.title" />
@@ -179,6 +181,7 @@ function SaveModal({
 SaveModal.propTypes = {
     update: PropTypes.bool,
     labelId: PropTypes.string,
+    titleLabelId: PropTypes.string,
     contentId: PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     resource: PropTypes.object,
     loading: PropTypes.bool,
@@ -194,6 +197,7 @@ SaveModal.propTypes = {
 
 SaveModal.defaultProps = {
     update: false,
+    labelId: 'gnviewer.save',
     resource: {},
     loading: false,
     enabled: false,

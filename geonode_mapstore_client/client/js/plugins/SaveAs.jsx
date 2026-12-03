@@ -53,7 +53,8 @@ function SaveAs({
             copy={!isNew}
             // add key to reset the component when a new resource is returned
             key={props?.resource?.pk || 'new'}
-            labelId={labelId || 'save'}
+            titleLabelId={labelId || (isNew ? 'gnviewer.save' : 'gnviewer.newVersion')}
+            labelId={labelId || (isNew ? 'gnviewer.save' : 'gnviewer.create')}
             onSave={(id, metadata, reload) => {
                 if (isNew) {
                     // only new resource follow the sync save
@@ -122,7 +123,7 @@ function SaveAsButton({
             onClick={() => onClick([ resource ])}
             className={dirtyState ? 'ms-notification-circle warning' : ''}
         >
-            <Message msgId="saveAs"/>
+            <Message msgId="gnviewer.newVersion"/>
         </Button>
     );
 }
