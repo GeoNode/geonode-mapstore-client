@@ -87,7 +87,7 @@ npm run lint
 ```
 
 - Runs: `eslint js --ext .jsx,.js --fix`
-- **Known pre-existing failure:** `js/plugins/SaveAs.jsx` line 115 has `'dataMsId' is defined but never used` (`no-unused-vars`). This causes exit code 1. Do not introduce new lint errors.
+- Lint can report errors in files you did not touch (for example in `js/epics/` or `js/utils/UploadUtils.js`), which make the command exit with code 1. Do not introduce new lint errors.
 
 ### 3. Tests (Karma + webpack)
 
@@ -142,15 +142,48 @@ All workflows use **Node 20** and run `git submodule update --init --recursive` 
 
 This project uses `data-ms-id` HTML attributes for Cypress/test automation selectors. The attribute name is **`data-ms-id`** (not `data-cy`).
 
+### Naming Convention: `data-ms-id` vs `dataMsId`
+
+React turns the camelCase prop `dataMsId` into the invalid HTML attribute `datamsid` when it is set on a native element, so the two spellings are **not** interchangeable:
+
+```jsx
+// Incorrect: renders as <div datamsid="123"></div>
+<div dataMsId="123">Hello</div>
+
+// Correct: renders as <div data-ms-id="123"></div>
+<div data-ms-id="123">Hello</div>
+```
+
+| Where | Spelling | Example |
+|---|---|---|
+| Native HTML element (`div`, `a`, `label`, `input`, ...) | `data-ms-id` | `<div data-ms-id="123">` |
+| Pass-through component that spreads its props onto a DOM element (react-bootstrap `Button`/`MenuItem`/`FormControl`/`Checkbox`, MapStore `layout/Button`, `layout/FlexBox`, `layout/Spinner`, `tooltip(...)`/`localizedProps(...)` wrappers, `react-dropzone`) | `data-ms-id` | `<Button data-ms-id="btn-upload">` |
+| Config objects (`localConfig.json`, menu / status / field / tab items) | `dataMsId` | `{ "type": "link", "dataMsId": "metadata-view-full" }` |
+| Props of custom components (plugin `Component`s, `*Button`, `*MenuItem`, ...) | `dataMsId` | `<Component dataMsId="123" />` |
+
+A custom component must render the value it receives as `data-ms-id` on its final native element:
+
+```jsx
+const CustomComponent = ({ dataMsId }) => (<div data-ms-id={dataMsId}>Hello</div>);
+
+<CustomComponent dataMsId="123" />
+```
+
+Rules that follow from this:
+
+- Use one spelling per layer: do not additionally spread `'data-ms-id'` onto a custom component that already takes `dataMsId`.
+- `ResourceCard` injects `cardMsIdPrefix` (`resource-card-{id}`) into the `card-buttons` / `card-options` plugin `Component`s. Those must pass ``dataMsId={cardMsIdPrefix ? `${cardMsIdPrefix}-<suffix>` : undefined}`` to the `component` they receive, never the prefix itself (suffixes in use: `-details`, `-favorite`, `-delete`, `-clone`, `-download`). Destructure `cardMsIdPrefix` so it does not reach the DOM through `...props`.
+- Components that do not forward unknown props (for example the rjsf `WrapIfAdditionalTemplate` and the rjsf default `TextareaWidget`) silently drop the attribute. Put it on a native element you control or use the DOM post-render pattern below.
+
 ### Pattern for Adding data-ms-id
 
-There are two patterns used to apply `data-ms-id` attributes:
-
-1. **JSX spread pattern** (most common — used in plugins):
+1. **JSX** (most common — used in plugins): `data-ms-id` on native / pass-through elements, `dataMsId` on custom components:
    ```jsx
-   {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
-   // or with a default:
-   {...(dataMsId ? { 'data-ms-id': dataMsId } : { 'data-ms-id': 'default-value' })}
+   // native or pass-through element, optional value with a default
+   <Button data-ms-id={dataMsId || 'default-value'}>...</Button>
+
+   // custom component: consume `dataMsId`, render `data-ms-id` on the final native element
+   <Component dataMsId={dataMsId} />
    ```
 
 2. **DOM post-render pattern** (for rjsf/third-party forms where you can't control JSX):
@@ -160,9 +193,9 @@ There are two patterns used to apply `data-ms-id` attributes:
 
 ### How dataMsId Flows Through the System
 
-`dataMsId` values are configured in **`static/mapstore/configs/localConfig.json`** as plugin properties, passed through the plugin system as React props, and rendered as `data-ms-id` HTML attributes.
+`dataMsId` values are configured in **`static/mapstore/configs/localConfig.json`** as `dataMsId` keys of plugin properties and menu items, passed through the plugin system as the React prop `dataMsId`, and rendered as `data-ms-id` HTML attributes by the final native element.
 
-Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNavbarMenuItem` component → `data-ms-id` attribute on `<li>`.
+Example flow: `localConfig.json` (`dataMsId` key) → `ActionNavbar` plugin config → MapStore `MenuItem` (`item.dataMsId`) or plugin `Component` (`dataMsId` prop) → `data-ms-id` attribute on the rendered `<li>` / `<a>` / `<button>`.
 
 ### Component → File Mapping (Where UI Elements Are Created)
 
@@ -187,8 +220,8 @@ Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNav
 | Resource card grid container | `node_modules/mapstore/.../ResourcesCatalog/components/ResourcesContainer.jsx` — data-ms-id: `resource-card-{resource.id}` |
 | Individual resource card | `node_modules/mapstore/.../ResourcesCatalog/components/ResourceCard.jsx` — supports `dataMsId`, `cardMsIdPrefix` props → `data-ms-id` on card, `{prefix}-link`, `{prefix}-title` |
 | Resource card action buttons | `node_modules/mapstore/.../ResourcesCatalog/components/ResourceCardActionButtons.jsx` — `{cardMsIdPrefix}-actions` |
-| Menu items (dropdowns) | `node_modules/mapstore/.../ResourcesCatalog/components/MenuItem.jsx` — passes `dataMsId` through |
-| Favorites button (heart icon) | `js/plugins/Favorites/containers/Favorites.jsx` |
+| Menu items (dropdowns) | `node_modules/mapstore/.../ResourcesCatalog/components/MenuItem.jsx` — reads `item.dataMsId` and renders it as `data-ms-id` on dropdown toggles, entries, links and buttons; plugin `Component`s receive it as the `dataMsId` prop |
+| Favorites button (heart icon) | `js/plugins/Favorites/containers/Favorites.jsx` — `dataMsId`: `{cardMsIdPrefix}-favorite` |
 | Compact catalog (modal select) | `js/components/ResourcesCompactCatalog/ResourcesCompactCatalog.jsx` — class: `gn-resources-catalog` |
 
 #### ActionNavbar (Toolbar at Top of Viewer)
@@ -203,9 +236,10 @@ Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNav
 | UI Element | Source File |
 |---|---|
 | Details panel container | `js/plugins/ResourceDetails/containers/DetailsPanel.jsx` |
+| Details panel wrapper | `js/plugins/ResourceDetails/ResourceDetails.jsx` — `dataMsId`: `resource-detail-view`, rendered by MapStore `ResourcesPanelWrapper` (needs a MapStore2 version that supports its `dataMsId` prop) |
 | Details header (title + close) | `node_modules/mapstore/.../ResourcesCatalog/components/DetailsHeader.jsx` — data-ms-id: `resource-details-close`, `resource-details-title` |
 | Details info tabs | `node_modules/mapstore/.../ResourcesCatalog/components/DetailsInfo.jsx` — data-ms-id on tab titles: `resource-details-tab-{tab.id}`, tab content: `resource-details-tab-{tab.id}-content` |
-| Details toolbar (copy URL, download) | `js/plugins/ResourceDetails/components/DetailsToolbar.jsx` — auto-assigns data-ms-id based on glyph: `dataset-view-sidepanel-btn-download`, `dataset-view-sidepanel-btn-copy-url`, `dataset-view-sidepanel-btn-copy-ogc` |
+| Details toolbar (copy URL, download) | `js/plugins/ResourceDetails/components/DetailsToolbar.jsx` — uses the `dataMsId` prop of the toolbar items if given, otherwise assigns `data-ms-id` based on glyph: `dataset-view-sidepanel-btn-download`, `dataset-view-sidepanel-btn-copy-url`, `dataset-view-sidepanel-btn-copy-ogc` |
 | Details thumbnail | `js/plugins/ResourceDetails/components/DetailsThumbnail.jsx` |
 | Details preview (expandable iframe) | `js/plugins/ResourceDetails/components/DetailsPreview.jsx` |
 | Resource details show button | `js/plugins/ResourceDetails/ResourceDetails.jsx` — supports `dataMsId` prop |
@@ -214,10 +248,10 @@ Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNav
 | UI Element | Source File |
 |---|---|
 | Save button | `js/plugins/Save.jsx` — data-ms-id: `save-button` (default) or custom `dataMsId` |
-| SaveAs button | `js/plugins/SaveAs.jsx` — data-ms-id: `btn-save-as` |
+| SaveAs button | `js/plugins/SaveAs.jsx` — data-ms-id: `btn-save-as` (default) or the configured `dataMsId` (e.g. `dataset-view-navbar-resource-save-as`) |
 | Save modal dialog | `js/plugins/save/SaveModal.jsx` — data-ms-id: `dataset-save-box`, `dataset-save-box-close-top`, `dataset-save-box-close`, `dataset-save-box-save`, `dataset-save-box-input` |
 | Delete confirmation dialog | `js/plugins/DeleteResource.jsx` — supports `dataMsId` prop |
-| Download button | `js/plugins/DownloadResource.jsx` — supports `dataMsId` and `data-ms-id` props |
+| Download button | `js/plugins/DownloadResource.jsx` — supports `dataMsId` prop, in the resource card options defaults to `{cardMsIdPrefix}-download` |
 | ISO download button | `js/plugins/downloads/IsoDownload.jsx` — supports `dataMsId` prop |
 | Sync button | `js/plugins/Sync.jsx` |
 
@@ -228,8 +262,8 @@ Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNav
 | Metadata update button | `js/plugins/MetadataEditor/containers/MetadataUpdateButton.jsx` — data-ms-id: `metadata-edit-update` |
 | Metadata back button | `js/plugins/MetadataEditor/index.js` — data-ms-id: `metadata-edit-back` |
 | Metadata viewer modal | `js/plugins/MetadataEditor/MetadataViewer.jsx` — data-ms-id: `metadata-edit-view` (default) |
-| Custom form widgets | `js/plugins/MetadataEditor/components/_widgets/` (TextareaWidget, SelectWidget, RichTextEditor) |
-| Custom form templates | `js/plugins/MetadataEditor/components/_templates/` (FieldTemplate, TitleFieldTemplate, ArrayFieldTemplate, ObjectFieldTemplate) |
+| Custom form widgets | `js/plugins/MetadataEditor/components/_widgets/` (TextareaWidget, SelectWidget, RichTextEditor) — plain `TextareaWidget` wraps the rjsf default widget in `<div data-ms-id="{id}-widget">` |
+| Custom form templates | `js/plugins/MetadataEditor/components/_templates/` (FieldTemplate, TitleFieldTemplate, ArrayFieldTemplate, ObjectFieldTemplate) — `FieldTemplate` renders `<div data-ms-id="{id}-wrapper">` around every regular field |
 
 #### Upload / Operations
 | UI Element | Source File |
@@ -273,7 +307,7 @@ Example flow: `localConfig.json` → `ActionNavbar` plugin config → `ActionNav
 - `dataset-view-navbar-view-metadata`, `dataset-view-navbar-edit-upload-style`, `dataset-view-navbar-edit-upload-metadata`, `dataset-view-navbar-edit-upload-dataset`
 - `dataset-view-navbar-download-dataset`, `dataset-view-navbar-download-export`, `dataset-view-navbar-download-iso-metadata`
 - `dataset-view-navbar-share`, `dataset-view-navbar-filter`
-- Dropdown toggle: `data-ms-id` attribute set via `toggleAttributes` (e.g., `dataset-view-navbar-resource`)
+- Dropdown toggle: `dataMsId` key of the `dropdown` item, rendered by MapStore `MenuItem` as `data-ms-id` on the toggle (e.g., `dataset-view-navbar-resource`)
 
 ## Common Pitfalls
 

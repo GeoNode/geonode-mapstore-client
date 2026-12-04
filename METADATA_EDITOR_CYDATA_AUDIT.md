@@ -256,6 +256,8 @@ return (
 
 **Impact**: Test automation cannot reliably find form field labels.
 
+> **Implementation note**: the rjsf 5.19.4 default `WrapIfAdditionalTemplate` does not forward unknown props, so passing `data-ms-id` to it is silently dropped. `FieldTemplate` therefore renders its own `<div data-ms-id="{id}-wrapper">` (same `className`/`style` as the rjsf wrapper) for regular fields and only delegates to `WrapIfAdditionalTemplate` for additional properties.
+
 ---
 
 ### 6. 🟡 **MEDIUM - Array Field Template (Add Button)**
@@ -516,6 +518,8 @@ function TextareaWidget(props) {
 ```
 
 **Impact**: Minor - affects textarea field targeting only.
+
+> **Implementation note**: the rjsf default `TextareaWidget` drops unknown props as well, so the plain branch wraps it in `<div data-ms-id="{id}-widget">` (the id the code already used) instead of passing the attribute to the widget.
 
 ---
 
