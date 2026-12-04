@@ -8,12 +8,13 @@
 
 import React from "react";
 import {
+    ADDITIONAL_PROPERTY_FLAG,
     getTemplate,
     getUiOptions
 } from '@rjsf/utils';
 
 function FieldTemplate(props) {
-    const { id, label, children, errors, help, description, hidden, required, displayLabel, registry, uiSchema, formContext } = props;
+    const { id, classNames, style, schema, label, children, errors, help, description, hidden, required, displayLabel, registry, uiSchema, formContext } = props;
     const uiOptions = getUiOptions(uiSchema);
     const WrapIfAdditionalTemplate = getTemplate(
         'WrapIfAdditionalTemplate',
@@ -23,8 +24,8 @@ function FieldTemplate(props) {
     if (hidden) {
         return <div className="hidden">{children}</div>;
     }
-    return (
-        <WrapIfAdditionalTemplate {...props} {...{ 'data-ms-id': `${id}-wrapper` }}>
+    const field = (
+        <>
             {displayLabel &&
                 <label className={`control-label${formContext?.capitalizeTitle ? ' capitalize' : ''}`} htmlFor={id} {...{ 'data-ms-id': `${id}-label` }}>
                     {label}
@@ -34,6 +35,19 @@ function FieldTemplate(props) {
             {children}
             {errors}
             {help}
+        </>
+    );
+    // WrapIfAdditionalTemplate drops unknown props, so the plain wrapper is rendered here to get the data-ms-id
+    if (!(ADDITIONAL_PROPERTY_FLAG in schema)) {
+        return (
+            <div className={classNames} style={style} data-ms-id={`${id}-wrapper`}>
+                {field}
+            </div>
+        );
+    }
+    return (
+        <WrapIfAdditionalTemplate {...props}>
+            {field}
         </WrapIfAdditionalTemplate>
     );
 }

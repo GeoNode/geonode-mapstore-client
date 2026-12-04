@@ -30,7 +30,11 @@ function TextareaWidget(props) {
             </Suspense>
         );
     }
-    return (<DefaultTextareaWidget {...props} {...{ 'data-ms-id': `${id}-widget` }}/>);
+    return (
+        <div data-ms-id={`${id}-widget`}>
+            <DefaultTextareaWidget {...props} />
+        </div>
+    );
 }
 
 export default TextareaWidget;
