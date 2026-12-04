@@ -69,7 +69,7 @@ function Favorites({
                 square
                 onClick={handleOnClick}
                 loading={loading}
-                cardMsIdPrefix={cardMsIdPrefix}
+                dataMsId={cardMsIdPrefix ? `${cardMsIdPrefix}-favorite` : undefined}
             />
         )
         : null;

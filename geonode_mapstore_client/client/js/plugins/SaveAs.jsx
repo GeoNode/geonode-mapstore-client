@@ -122,7 +122,7 @@ function SaveAsButton({
             disabled={disabled}
             onClick={() => onClick([ resource ])}
             className={dirtyState ? 'ms-notification-circle warning' : ''}
-            data-ms-id="btn-save-as"
+            data-ms-id={dataMsId || 'btn-save-as'}
         >
             <Message msgId="saveAs"/>
         </Button>

@@ -164,8 +164,7 @@ function DeleteMenuItem({
     authenticated,
     onDelete,
     component,
-    cardMsIdPrefix,
-    dataMsId
+    cardMsIdPrefix
 }) {
 
     if (!(authenticated && resource?.perms?.includes('delete_resourcebase'))) {
@@ -179,9 +178,7 @@ function DeleteMenuItem({
             }
             glyph="trash"
             labelId="gnhome.delete"
-            cardMsIdPrefix={cardMsIdPrefix}
-            dataMsId={dataMsId}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            dataMsId={cardMsIdPrefix ? `${cardMsIdPrefix}-delete` : undefined}
         />
     );
 }

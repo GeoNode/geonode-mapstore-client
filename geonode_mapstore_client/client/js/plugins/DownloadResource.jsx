@@ -38,12 +38,12 @@ const DownloadButton = ({
     onAction = () => {},
     renderType = "button",
     showIcon,
-    dataMsId,
+    dataMsId: dataMsIdProp,
+    cardMsIdPrefix,
     downloadMsgId = "gnviewer.download",
     tooltipId = downloadMsgId, // for backward compatibility
     allowedSources = [SOURCE_TYPES.LOCAL, SOURCE_TYPES.REMOTE],
     downloading,
-    ['data-ms-id']: dataMsIdProp,
     ...props
 }) => {
     const Component =  RENDER_TYPE[renderType];
@@ -52,7 +52,7 @@ const DownloadButton = ({
     const downloadInfo = getDownloadUrlInfo(_resource);
     const isExternal = isDocumentExternalSource(_resource);
     const isNotAjaxSafe = !Boolean(downloadInfo?.ajaxSafe);
-    const resolvedDataMsId = dataMsIdProp || dataMsId;
+    const dataMsId = dataMsIdProp || (cardMsIdPrefix ? `${cardMsIdPrefix}-download` : undefined);
 
     if ((isEmpty(_resource?.download_urls) && !_resource?.perms?.includes('download_resourcebase'))
         || !_resource?.perms?.includes('download_resourcebase')
@@ -68,7 +68,7 @@ const DownloadButton = ({
             <Component
                 {...isButton && { variant, size }}
                 {...showIcon && { tooltipId }}
-                {...resolvedDataMsId ? { 'data-ms-id': resolvedDataMsId } : {}}
+                {...dataMsId ? { 'data-ms-id': dataMsId } : {}}
                 {...props}
                 download
                 href={ downloadInfo.url }
@@ -89,7 +89,7 @@ const DownloadButton = ({
             onClick={() => downloading ? null : onAction(_resource)}
             {...isButton && { variant, size}}
             {...showIcon && { tooltipId }}
-            {...resolvedDataMsId ? { 'data-ms-id': resolvedDataMsId } : {}}
+            {...dataMsId ? { 'data-ms-id': dataMsId } : {}}
             {...props}
         >
             {showIcon

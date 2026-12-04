@@ -91,7 +91,6 @@ function ResourceDetailsSaveButton({
                 onClick={() => onClick()}
                 loading={loading}
                 dataMsId={dataMsId}
-                {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
             />
         )
         : null;

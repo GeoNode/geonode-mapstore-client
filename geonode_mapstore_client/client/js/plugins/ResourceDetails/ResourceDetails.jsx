@@ -107,7 +107,7 @@ function ResourceDetailsPanel({
                     "type": "text",
                     "labelId": "gnviewer.title",
                     "value": "{get(state('gnResourceData'), 'title')}",
-                    "data-ms-id": "resource-metadata-info-value"
+                    "dataMsId": "resource-metadata-info-value"
                 },
                 {
                     "type": "link",
@@ -214,7 +214,7 @@ function ResourceDetailsPanel({
                     "labelId": "gnviewer.viewFullMetadata",
                     "href": "{getMetadataDetailUrl(state('gnResourceData'))}",
                     "disableIf": "{not getMetadataDetailUrl(state('gnResourceData'))}",
-                    "data-ms-id": "metadata-view-full"
+                    "dataMsId": "metadata-view-full"
                 }
             ]
         },
@@ -339,7 +339,7 @@ function ResourceDetailsPanel({
         <TargetSelectorPortal targetSelector={targetSelector}>
             <ResourcesPanelWrapper
                 className="ms-resource-detail shadow-xl"
-                data-ms-id="resource-detail-view"
+                dataMsId="resource-detail-view"
                 top={stickyTop}
                 bottom={stickyBottom}
                 show={show}
@@ -424,7 +424,6 @@ export default createPlugin('ResourceDetails', {
                         square
                         labelId="resourcesCatalog.viewResourceProperties"
                         dataMsId={dataMsId}
-                        {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
                     />
                 ) : null;
             }),
@@ -500,7 +499,7 @@ export default createPlugin('ResourceDetails', {
                         glyph="details"
                         square
                         labelId="resourcesCatalog.viewResourceProperties"
-                        cardMsIdPrefix={cardMsIdPrefix}
+                        dataMsId={cardMsIdPrefix ? `${cardMsIdPrefix}-details` : undefined}
                     />
                 );
             }),

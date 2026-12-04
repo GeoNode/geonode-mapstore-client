@@ -29,10 +29,10 @@ function DetailsToolbarButton({
     variant,
     borderTransparent,
     loading,
+    dataMsId,
     ...props
 }) {
-    const { ['data-ms-id']: dataMsIdProp, ...buttonProps } = props;
-    const resolvedDataMsId = dataMsIdProp
+    const resolvedDataMsId = dataMsId
         || (['download', 'download-alt', 'new-window', 'floppy-disk', 'save'].includes(glyph) ? 'dataset-view-sidepanel-btn-download' : null)
         || (glyph === 'share-alt' ? 'dataset-view-sidepanel-btn-copy-url' : null)
         || (glyph === 'globe' ? 'dataset-view-sidepanel-btn-copy-ogc' : null);
@@ -48,7 +48,7 @@ function DetailsToolbarButton({
             variant={variant}
             square={square}
             borderTransparent={borderTransparent}
-            {...buttonProps}
+            {...props}
             {...resolvedDataMsId ? { 'data-ms-id': resolvedDataMsId } : {}}
             tooltipId={square && labelId ? labelId : null}
             onClick={handleOnClick}
