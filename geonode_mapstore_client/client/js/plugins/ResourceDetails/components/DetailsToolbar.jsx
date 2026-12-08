@@ -49,7 +49,7 @@ function DetailsToolbarButton({
             square={square}
             borderTransparent={borderTransparent}
             {...props}
-            {...resolvedDataMsId ? { 'data-ms-id': resolvedDataMsId } : {}}
+            data-ms-id={resolvedDataMsId}
             tooltipId={square && labelId ? labelId : null}
             onClick={handleOnClick}
         >

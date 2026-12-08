@@ -65,7 +65,7 @@ function SaveButton({
             onClick={() => onClick()}
             disabled={loading}
             className={`${className ?? ''} ${dirtyStateProp ? 'ms-notification-circle warning' : ''}`}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {'data-ms-id': 'save-button'})}
+            data-ms-id={dataMsId || 'save-button'}
         >
             <Message msgId={saveMsgId}/>{' '}{loading && <Spinner />}
         </Button>

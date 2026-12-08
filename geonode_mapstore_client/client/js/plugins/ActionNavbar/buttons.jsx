@@ -123,7 +123,7 @@ const LayerDownloadActionButtonComponent = ({
         <Component
             variant={variant}
             size={size}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            data-ms-id={dataMsId}
             onClick={() => onClick()}
             {...showIcon && { tooltipId }}
         >
@@ -177,7 +177,7 @@ export const FilterLayerActionButton = connect(
             variant={variant}
             className={active ? 'ms-notification-circle warning' : ''}
             size={size}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            data-ms-id={dataMsId}
             onClick={() => onClick()}
         >
             <Message msgId="gnhome.filter" />

@@ -448,7 +448,7 @@ export default createPlugin('ResourceDetails', {
                 return enabled
                     ? <Button
                         size={size}
-                        {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+                        data-ms-id={dataMsId}
                         onClick={() => {
                             onShowDetails(true);
                             onSelectTab('share');

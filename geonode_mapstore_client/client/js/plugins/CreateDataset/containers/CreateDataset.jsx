@@ -234,7 +234,7 @@ const CreateDataset = ({
                 '_absolute',
                 '_padding-lr-md'
             ]}
-            {...{'data-ms-id': 'dataset-create-form'}}
+            data-ms-id="dataset-create-form"
         >
             <FlexBox
                 column

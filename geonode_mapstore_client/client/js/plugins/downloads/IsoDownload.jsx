@@ -22,7 +22,7 @@ function IsoDownload({ onDownload, resourcePk, isDownloading, dataMsId }) {
         <Button
             variant="default"
             className="isobutton"
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            data-ms-id={dataMsId}
             onClick={() => onDownload('ISO', resourcePk)}
         >
             {isDownloading && <Spinner animation="border" role="status">

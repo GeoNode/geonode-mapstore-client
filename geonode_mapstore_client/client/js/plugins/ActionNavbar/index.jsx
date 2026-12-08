@@ -46,7 +46,7 @@ function ActionNavbarMenuItem({
                 tooltipPosition="bottom"
                 onClick={onClick}
                 className={className}
-                {...({ 'data-ms-id': dataMsId })}
+                data-ms-id={dataMsId}
             >
                 {loading ? <Spinner /> : <Glyphicon glyph={glyph} />}
             </ButtonWithTooltip>
@@ -144,7 +144,7 @@ function ActionNavbarPlugin(
     return (
         <FlexBox
             id="ms-action-navbar"
-            {...{ 'data-ms-id': 'dataset-view-navbar' }}
+            data-ms-id="dataset-view-navbar"
             classNames={[
                 'ms-action-navbar',
                 'ms-main-colors',

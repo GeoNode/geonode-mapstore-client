@@ -68,7 +68,7 @@ const DownloadButton = ({
             <Component
                 {...isButton && { variant, size }}
                 {...showIcon && { tooltipId }}
-                {...dataMsId ? { 'data-ms-id': dataMsId } : {}}
+                data-ms-id={dataMsId}
                 {...props}
                 download
                 href={ downloadInfo.url }
@@ -89,7 +89,7 @@ const DownloadButton = ({
             onClick={() => downloading ? null : onAction(_resource)}
             {...isButton && { variant, size}}
             {...showIcon && { tooltipId }}
-            {...dataMsId ? { 'data-ms-id': dataMsId } : {}}
+            data-ms-id={dataMsId}
             {...props}
         >
             {showIcon

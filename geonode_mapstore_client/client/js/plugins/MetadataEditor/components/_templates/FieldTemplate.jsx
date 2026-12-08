@@ -27,7 +27,7 @@ function FieldTemplate(props) {
     const field = (
         <>
             {displayLabel &&
-                <label className={`control-label${formContext?.capitalizeTitle ? ' capitalize' : ''}`} htmlFor={id} {...{ 'data-ms-id': `${id}-label` }}>
+                <label className={`control-label${formContext?.capitalizeTitle ? ' capitalize' : ''}`} htmlFor={id} data-ms-id={`${id}-label`}>
                     {label}
                     {required && <span className="required">{' '}*</span>}
                     {description ? <>{' '}{description}</> : null}

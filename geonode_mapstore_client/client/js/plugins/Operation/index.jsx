@@ -169,7 +169,7 @@ function OperationButton({
         <Button
             size={size}
             variant={variant}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            data-ms-id={dataMsId}
             onClick={() => onClick(id)}
         >
             <Message msgId={labelId} />

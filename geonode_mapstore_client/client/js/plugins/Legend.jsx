@@ -78,12 +78,12 @@ function Legend({
     }
 
     return (
-        <div className="shadow gn-legend-wrapper" style={{ position: 'absolute', margin: 4, width: 'auto', zIndex: 50 }} {...{ 'data-ms-id': 'gn-legend-wrapper' }}>
-            <div onClick={expand} className="gn-legend-head" style={{ padding: '4px 8px', fontSize: '0.75rem' }} {...{ 'data-ms-id': 'gn-legend-head' }}>
-                <span role="button" className={`identify-icon glyphicon glyphicon-${expandLegend ? 'bottom' : 'next'}`} title="Expand layer legend" {...{ 'data-ms-id': 'gn-legend-toggle' }} />
+        <div className="shadow gn-legend-wrapper" style={{ position: 'absolute', margin: 4, width: 'auto', zIndex: 50 }} data-ms-id="gn-legend-wrapper">
+            <div onClick={expand} className="gn-legend-head" style={{ padding: '4px 8px', fontSize: '0.75rem' }} data-ms-id="gn-legend-head">
+                <span role="button" className={`identify-icon glyphicon glyphicon-${expandLegend ? 'bottom' : 'next'}`} title="Expand layer legend" data-ms-id="gn-legend-toggle" />
                 <span className="gn-legend-list-item" style={{ paddingLeft: 4 }}><Message msgId="gnviewer.legend" /></span>
             </div>
-            <div style={{ display: expandLegend ? 'block' : 'none' }} {...{ 'data-ms-id': 'gn-legend-content' }} ref={tocContainerRef}>
+            <div style={{ display: expandLegend ? 'block' : 'none' }} data-ms-id="gn-legend-content" ref={tocContainerRef}>
                 <TOC
                     map={{
                         layers: layers.map(applyVersionParamToLegend),

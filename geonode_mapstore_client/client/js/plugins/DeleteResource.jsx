@@ -141,7 +141,7 @@ const DeleteButton = ({
             variant="danger"
             size={size}
             onClick={handleClickButton}
-            {...(dataMsId ? { 'data-ms-id': dataMsId } : {})}
+            data-ms-id={dataMsId}
         >
             <Message msgId="gnhome.delete"/>
         </Button>

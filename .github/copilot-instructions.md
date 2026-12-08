@@ -172,6 +172,7 @@ const CustomComponent = ({ dataMsId }) => (<div data-ms-id={dataMsId}>Hello</div
 Rules that follow from this:
 
 - Use one spelling per layer: do not additionally spread `'data-ms-id'` onto a custom component that already takes `dataMsId`.
+- Write `data-ms-id` as a plain JSX attribute (`<Button data-ms-id={dataMsId}>`). React omits it when the value is `undefined` / `null`, so the `{...(dataMsId ? { 'data-ms-id': dataMsId } : {})}` spread is not needed. The dashed `'data-ms-id'` key is only for config objects that are spread as they are onto a native or pass-through element (for example the `buttons` of `ResizableModal`).
 - `ResourceCard` injects `cardMsIdPrefix` (`resource-card-{id}`) into the `card-buttons` / `card-options` plugin `Component`s. Those must pass ``dataMsId={cardMsIdPrefix ? `${cardMsIdPrefix}-<suffix>` : undefined}`` to the `component` they receive, never the prefix itself (suffixes in use: `-details`, `-favorite`, `-delete`, `-clone`, `-download`). Destructure `cardMsIdPrefix` so it does not reach the DOM through `...props`.
 - Components that do not forward unknown props (for example the rjsf `WrapIfAdditionalTemplate` and the rjsf default `TextareaWidget`) silently drop the attribute. Put it on a native element you control or use the DOM post-render pattern below.
 

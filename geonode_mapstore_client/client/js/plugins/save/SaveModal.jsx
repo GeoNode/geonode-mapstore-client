@@ -141,7 +141,7 @@ function SaveModal({
                             <FormControl
                                 autoFocus
                                 placeholder="gnviewer.titlePlaceholder"
-                                {...{ 'data-ms-id': 'dataset-save-box-input' }}
+                                data-ms-id="dataset-save-box-input"
                                 value={name}
                                 onChange={(event) => {
                                     setName(event.target.value);
