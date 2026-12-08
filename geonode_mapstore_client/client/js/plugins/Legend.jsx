@@ -66,7 +66,6 @@ function Legend({
                 const layerId = node.id.replace('node-', '');
                 const titleContainer = node.querySelector('.ms-node-title-container');
                 if (titleContainer) {
-                    const titleText = titleContainer.textContent?.trim() || '';
                     node.setAttribute('data-ms-id', `gn-legend-layer-${layerId}`);
                 }
             });
