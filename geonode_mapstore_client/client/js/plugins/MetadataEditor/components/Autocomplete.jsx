@@ -44,7 +44,7 @@ const Autocomplete = ({
     };
 
     return (
-        <div id={id} className={`form-group${className ? " " + className : ""}${!!error ? " " + "has-error" : ""}`} data-ms-id={`${id}-group`}>
+        <div className={`form-group${className ? " " + className : ""}${!!error ? " " + "has-error" : ""}`} data-ms-id={`${id}-group`}>
             {showLabel ? <label className="control-label" htmlFor={id} data-ms-id={`${id}-label`}>
                 {title || name}
                 {required ? <span className="required">{' '}*</span> : null}
@@ -54,6 +54,7 @@ const Autocomplete = ({
             </label> : null}
             <SelectInfiniteScroll
                 {...props}
+                id={id}
                 value={getValue()}
                 valueKey={valueKey}
                 labelKey={labelKey}
