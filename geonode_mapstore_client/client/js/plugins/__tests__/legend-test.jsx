@@ -45,4 +45,14 @@ describe('Share Plugin', () => {
         const container = document.querySelector('.gn-legend-wrapper');
         expect(container).toBeTruthy();
     });
+
+    it('render the data-ms-id attributes of the Legend plugin', () => {
+        const { Plugin } = getPluginForTest(Legend, testState);
+        ReactDOM.render(<Plugin />, document.getElementById('container'));
+        expect(document.querySelector('.gn-legend-wrapper').getAttribute('data-ms-id')).toBe('gn-legend-wrapper');
+        expect(document.querySelector('.gn-legend-head').getAttribute('data-ms-id')).toBe('gn-legend-head');
+        expect(document.querySelector('.gn-legend-head .identify-icon').getAttribute('data-ms-id')).toBe('gn-legend-toggle');
+        expect(document.querySelector('[data-ms-id="gn-legend-content"]')).toBeTruthy();
+        expect(document.getElementById('container').innerHTML.match(/\sdatamsid=/gi)).toBe(null);
+    });
 });

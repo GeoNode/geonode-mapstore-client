@@ -110,4 +110,22 @@ describe('SaveModal plugin component', () => {
         const saveButtonNode = buttonNodes[2];
         Simulate.click(saveButtonNode);
     });
+    it('should render the data-ms-id attributes', () => {
+        act(() => {
+            ReactDOM.render(
+                <SaveModal
+                    enabled
+                    resource={{
+                        title: 'Title'
+                    }}
+                />, document.getElementById('container')
+            );
+        });
+        const ids = Array.from(document.querySelectorAll('[data-ms-id]')).map((node) => node.getAttribute('data-ms-id'));
+        expect(ids).toInclude('dataset-save-box-input');
+        // the toolbar spreads the buttons configuration on the native button, so the key must stay data-ms-id
+        expect(ids).toInclude('dataset-save-box-close');
+        expect(ids).toInclude('dataset-save-box-save');
+        expect(document.body.innerHTML.match(/\sdatamsid=/gi)).toBe(null);
+    });
 });
