@@ -47,6 +47,8 @@ const customComponents = {
 
 **Impact**: Cypress/automation tests cannot reliably target dropdown options.
 
+> **Status on 5.1.x**: not applicable. react-select 1.3.0 (the version used here) has no `components` prop, the API above exists only from react-select 2. The custom components were never rendered and have been removed, so there are no `metadata-autocomplete-*` ids. Target the options through the field group instead, e.g. `[data-ms-id="root_keywords-group"] .Select-option`.
+
 ---
 
 ### 2. ⛔ **CRITICAL - Form Submit Button (rjsf)**
@@ -596,7 +598,7 @@ After implementing data-ms-id attributes:
 
 1. **Verify with Cypress**:
    ```javascript
-   cy.get('[data-ms-id="metadata-autocomplete-option-value1"]').click();
+   cy.get('[data-ms-id="root_keywords-group"] .Select-option').contains('value1').click();
    cy.get('[data-ms-id="array-item-0-remove"]').click();
    cy.get('[data-ms-id="metadata-edit-submit"]').click();
    ```
