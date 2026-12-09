@@ -1315,6 +1315,27 @@ describe('Test Resource Utils', () => {
         expect(formatResourceLinkUrl({ uuid: '123' })).toContain('/catalogue/uuid/123');
         expect(formatResourceLinkUrl({ pk: '123' })).toNotContain('/catalogue/uuid/123');
     });
+    describe('getResourceStatuses', () => {
+        it('pending approval item is configured with dataMsId', () => {
+            const { items, isPending } = getResourceStatuses({ is_approved: false, is_published: false });
+            expect(isPending).toBe(true);
+            expect(items.length).toBe(1);
+            expect(items[0].tooltipId).toBe('gnviewer.pendingApproval');
+            expect(items[0].dataMsId).toBe('resource-status-pending');
+            expect(items[0]['data-ms-id']).toBe(undefined);
+        });
+        it('pending publish item is configured with dataMsId', () => {
+            const { items } = getResourceStatuses({ is_approved: true, is_published: false });
+            expect(items.length).toBe(1);
+            expect(items[0].tooltipId).toBe('gnviewer.pendingPublish');
+            expect(items[0].dataMsId).toBe('resource-status-pending');
+        });
+        it('published resource has no pending item', () => {
+            const { items, isPending } = getResourceStatuses({ is_approved: true, is_published: true });
+            expect(isPending).toBe(false);
+            expect(items).toEqual([]);
+        });
+    });
     describe('canEditMap', () => {
         it('existing map with edit permission', () => {
             const gnresourceState = {

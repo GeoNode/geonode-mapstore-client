@@ -69,13 +69,15 @@ const PreviewButton = ({
     variant,
     pendingChanges,
     setPreview = () => {},
-    labelId = 'gnviewer.viewMetadata'
+    labelId = 'gnviewer.viewMetadata',
+    dataMsId
 }) => {
     return (
         <Button
             size={size}
             variant={variant}
             disabled={pendingChanges}
+            data-ms-id={dataMsId || 'metadata-edit-view'}
             onClick={() => setPreview(true)}
         >
             <Message msgId={labelId} />

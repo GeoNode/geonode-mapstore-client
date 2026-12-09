@@ -44,8 +44,8 @@ const Autocomplete = ({
     };
 
     return (
-        <div className={`form-group${className ? " " + className : ""}${!!error ? " " + "has-error" : ""}`}>
-            {showLabel ? <label className="control-label" htmlFor={id}>
+        <div className={`form-group${className ? " " + className : ""}${!!error ? " " + "has-error" : ""}`} data-ms-id={`${id}-group`}>
+            {showLabel ? <label className="control-label" htmlFor={id} data-ms-id={`${id}-label`}>
                 {title || name}
                 {required ? <span className="required">{' '}*</span> : null}
                 {helpTitleIcon && !isEmpty(description) ? <>{' '}
