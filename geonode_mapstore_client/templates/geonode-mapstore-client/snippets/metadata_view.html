@@ -18,3 +18,11 @@
         </div>
     </div>
 </div>
+<script>
+    document.querySelectorAll('time.gn-local-datetime').forEach(function (el) {
+        var date = new Date(el.getAttribute('datetime'));
+        if (!isNaN(date)) {
+            el.textContent = date.toLocaleString();
+        }
+    });
+</script>
