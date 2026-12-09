@@ -25,6 +25,7 @@ import {
     parseUploadResponse,
     cleanUrl,
     getResourceTypesInfo,
+    parseCatalogResource,
     ResourceTypes,
     FEATURE_INFO_FORMAT,
     isDocumentExternalSource,
@@ -79,6 +80,27 @@ describe('Test Resource Utils', () => {
         });
         expect(newLayer.opacity).toBe(0.8);
     });
+    it('test resourceToLayerConfig does not override generated id and bbox with the persisted layer settings', () => {
+        const geonodeBbox = { crs: 'EPSG:4326', bounds: { minx: 0, miny: 0, maxx: 1, maxy: 1 } };
+        const resource = {
+            alternate: 'geonode:layer_name',
+            links: [{ link_type: 'OGC:WMS', url: '/geoserver/wms' }],
+            title: 'Layer title',
+            perms: [],
+            pk: 1,
+            extent: { coords: [10, 20, 30, 40] }
+        };
+        [
+            { layerSettings: { id: 'geonode-id', bbox: geonodeBbox, opacity: 0.5 } },
+            { id: 'geonode-id', bbox: geonodeBbox, opacity: 0.5 } // legacy format
+        ].forEach((data) => {
+            const firstLayer = resourceToLayerConfig({ ...resource, data });
+            const secondLayer = resourceToLayerConfig({ ...resource, data });
+            expect(firstLayer.id).toBeTruthy();
+            expect(firstLayer.id).toNotBe('geonode-id');
+            expect(firstLayer.id).toNotBe(secondLayer.id);
+        });
+    });
 
     it('should parse arcgis dataset', () => {
         const newLayer = resourceToLayerConfig({
@@ -100,6 +122,13 @@ describe('Test Resource Utils', () => {
         expect(newLayer.url).toBe('http://localhost:8080/MapServer');
     });
 
+    it('getResourceStatuses does not throw for a null resource', () => {
+        const status = getResourceStatuses(null);
+        expect(status.isProcessing).toBe(false);
+        expect(status.isDeleting).toBe(false);
+        expect(status.isCopying).toBe(false);
+        expect(status.items).toEqual([]);
+    });
     it('should getViewedResourcePermissions', () => {
         const data = [{
             name: "testType",
@@ -879,6 +908,7 @@ describe('Test Resource Utils', () => {
                 icon,
                 canPreviewed,
                 hasPermission,
+                canDownload,
                 formatMetadataUrl,
                 metadataPreviewUrl,
                 name
@@ -894,6 +924,16 @@ describe('Test Resource Utils', () => {
             expect(name).toBe('Document');
             expect(formatMetadataUrl(resource)).toBe('#/metadata/100');
             expect(metadataPreviewUrl(resource)).toBe('/metadata/100/embed');
+            expect(canDownload(resource)).toBeTruthy();
+            const viewOnlyResource = {
+                perms: ['view_resourcebase'],
+                pk: "100",
+                extension: "pdf"
+            };
+            expect(canPreviewed(viewOnlyResource)).toBeFalsy();
+            expect(hasPermission(viewOnlyResource)).toBeTruthy();
+            expect(canDownload(viewOnlyResource)).toBeFalsy();
+            expect(hasPermission({ perms: [], pk: "100" })).toBeFalsy();
         });
         it('test geostory of getResourceTypesInfo', () => {
             const {
@@ -1600,5 +1640,25 @@ describe('Test Resource Utils', () => {
             const reloaded = toMapStoreMapConfig(resource, { map: { layers: [] } });
             expect(reloaded.map.layers[0].extendedParams.alternate).toBe('geonode:roundtrip');
         });
+    });
+    it('parseCatalogResource should provide viewer url for document with only view permission', () => {
+        const prevDevtools = window.__DEVTOOLS__;
+        window.__DEVTOOLS__ = false;
+        const resource = {
+            pk: 1,
+            title: 'Document',
+            resource_type: 'document',
+            extension: 'pdf',
+            detail_url: '/catalogue/#/document/1',
+            embed_url: '/documents/1/embed',
+            perms: ['view_resourcebase']
+        };
+        const { info } = parseCatalogResource(resource)['@extras'];
+        expect(info.viewerUrl).toBe('/catalogue/#/document/1');
+        expect(info.viewerPath).toBe('/document/1');
+        expect(info.embedUrl).toBeFalsy();
+        const noPermsInfo = parseCatalogResource({ ...resource, perms: [] })['@extras'].info;
+        expect(noPermsInfo.viewerUrl).toBeFalsy();
+        window.__DEVTOOLS__ = prevDevtools;
     });
 });

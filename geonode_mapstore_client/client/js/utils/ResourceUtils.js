@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import uuid from 'uuid';
+import { v4 as uuid } from 'uuid';
 import url from 'url';
 import { isEmpty, uniqBy, omit, orderBy, isString, isObject } from 'lodash';
 
@@ -221,7 +221,9 @@ export const resourceToLayerConfig = (resource) => {
         data
     } = resource;
 
-    const layerSettings = data?.layerSettings ?? data;
+    // persisted id and bbox must not override the generated ones:
+    // every layer instance needs its own id and the bbox must follow the current resource extent
+    const layerSettings = omit(data?.layerSettings ?? data, ['id', 'bbox']);
 
     const title = getLocalizedValues(resource, 'title', defaultTitle);
 
@@ -514,7 +516,8 @@ export const getResourceTypesInfo = () => ({
         icon: { glyph: 'document' },
         name: 'Document',
         canPreviewed: (resource) => resourceHasPermission(resource, 'download_resourcebase') && !!(determineResourceType(resource.extension) !== 'unsupported'),
-        hasPermission: (resource) => resourceHasPermission(resource, 'download_resourcebase'),
+        hasPermission: (resource) => resourceHasPermission(resource, 'view_resourcebase') || resourceHasPermission(resource, 'download_resourcebase'),
+        canDownload: (resource) => resourceHasPermission(resource, 'download_resourcebase'),
         formatEmbedUrl: (resource) => isDocumentExternalSource(resource) ? undefined : resource?.embed_url && parseDevHostname(resource.embed_url),
         formatDetailUrl: (resource) => resource?.detail_url && parseDevHostname(resource.detail_url),
         formatMetadataUrl: (resource) => `#/metadata/${resource.pk}`,
@@ -577,27 +580,14 @@ export const getResourceStatuses = (resource, userInfo) => {
     const isProcessing = !!runningExecutions.length;
     const isDeleting = runningExecutions.some(({ func_name: funcName }) => ['delete', ProcessTypes.DELETE_RESOURCE].includes(funcName));
     const isCopying = runningExecutions.some(({ func_name: funcName }) => ['copy', 'copy_geonode_resource', ProcessTypes.COPY_RESOURCE].includes(funcName));
-    const isPending = !isApproved || !resource?.is_published;
     return {
         isApproved,
         isPublished,
         isProcessing,
         isDeleting,
         isCopying,
-        isPending,
-        ...(!isPublished && !isProcessing ? {
-            cardTooltipId: !isApproved ? 'gnviewer.pendingApproval' : 'gnviewer.pendingPublish',
-            cardClassNames: ['gn-resource-status-pending']
-        } : {}),
         items: [
-            ...(!isPublished && !isProcessing ? [{
-                type: 'icon',
-                tooltipId: !isApproved ? 'gnviewer.pendingApproval' : 'gnviewer.pendingPublish',
-                glyph: 'info-circle',
-                className: 'gn-resource-status-pending',
-                dataMsId: 'resource-status-pending'
-            }] : []),
-            ...(resource.advertised === false ? [{
+            ...(resource?.advertised === false ? [{
                 type: 'icon',
                 tooltipId: 'resourcesCatalog.unadvertised',
                 glyph: 'eye-slash'

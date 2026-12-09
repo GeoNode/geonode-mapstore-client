@@ -36,7 +36,7 @@ jobs:
       - name: "Setting up npm"
         uses: actions/setup-node@v4
         with:
-            node-version: 20
+            node-version: '24.x'
 
       ############
       # CACHING
@@ -83,5 +83,7 @@ jobs:
           token: ${{ steps.generate-token.outputs.token }}
           base: "5.1.x"
           title: "new client build"
-          body: "Automated client build from GeoNode Client 5.1.x CI"
+          body: |
+            Automated client build from GeoNode Client 5.1.x CI
+            Triggered by commit: ${{ github.sha }}
           branch: "5.1.x-create-pull-request/patch"
