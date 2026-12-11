@@ -492,6 +492,10 @@ export const plugins = {
     LayersSelectionPlugin: toModulePlugin(
         'LayersSelection',
         () => import(/* webpackChunkName: 'plugins/layersSelection' */ '@mapstore/framework/plugins/LayersSelection')
+    ),
+    AutoRefreshPlugin: toModulePlugin(
+        'AutoRefresh',
+        () => import(/* webpackChunkName: 'plugins/autorefresh' */ '@mapstore/framework/plugins/AutoRefresh')
     )
 };
 
