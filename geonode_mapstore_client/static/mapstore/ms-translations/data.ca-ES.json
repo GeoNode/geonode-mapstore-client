@@ -122,6 +122,7 @@
       "serverType": "Tipus de servidor",
       "formatError": "No es va poder buscar el format i el format de fulls d'informaci\u00f3 del servei configurat. Probablement utilitzeu un servei de venedors i aix\u00f2 no \u00e9s compatible (per exemple,geonetwork)",
       "serverTypeOption": {
+        "qgis": "QGIS Server",
         "noVendor": "Sense venedor",
         "geoserver": "Geoserver"
       },
@@ -1712,6 +1713,7 @@
         "model": "p. https://mydomain.com/filename.ifc",
         "arcgis": "p. https://mydomain.com/arcgis/rest/services",
         "flatgeobuf": "e.g. https://mydomain.com/filename.fgb",
+        "geojson": "p. https://mydomain.com/filename.geojson",
         "geonode": "e.g https://mydomaingeonode.com"
       },
       "type": "Tipus",
