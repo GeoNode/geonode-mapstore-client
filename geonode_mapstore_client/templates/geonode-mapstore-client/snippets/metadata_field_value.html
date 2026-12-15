@@ -37,7 +37,7 @@
     </ul>
 {% else %}
     {% if schema.format == 'date-time' %}
-        {{value|date:"DATETIME_FORMAT"}}
+        <time class="gn-local-datetime" datetime="{{ value|date:'c' }}">{{ value|date:"DATETIME_FORMAT" }}</time>
     {% else %}
         {{value|gn_urlize}}
     {% endif %}
