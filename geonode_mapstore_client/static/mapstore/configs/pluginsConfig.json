@@ -649,6 +649,14 @@
       "title": "plugins.LayersSelection.title",
       "description": "plugins.LayersSelection.description",
       "dependencies": ["SidebarMenu"]
+    },
+    {
+      "name": "AutoRefresh",
+      "glyph": "refresh",
+      "title": "plugins.AutoRefresh.title",
+      "description": "plugins.AutoRefresh.description",
+      "dependencies": ["MapFooter"],
+      "defaultConfig": {}
     }
   ]
 }
