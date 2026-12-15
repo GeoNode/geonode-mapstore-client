@@ -53,6 +53,28 @@
       "descriptionAdmin": "Por favor, póngase en contacto con el administrador"
     },
     "autorefresh": {
+      "selector": "Establecer intervalo de actualización automática de capas",
+      "label": {
+        "default": "Activar actualización automática",
+        "lastUpdated": "Última actualización",
+        "refreshNow": "Actualizar ahora",
+        "paused": "En pausa durante la edición",
+        "addLayer": "Actualización automática - configuración de capas",
+        "addLayerPlaceholder": "Seleccionar...",
+        "removeLayer": "Eliminar capa",
+        "layersSummary": "Capas actualizadas automáticamente",
+        "noLayers": "No se encontraron",
+        "informations": "Qué capas están configuradas",
+        "add": {
+          "clearValueText": "Borrar valor",
+          "noResultsText": "No se encontraron capas",
+          "placeholder": "Seleccionar una capa..."
+        },
+        "filter": {
+          "placeholder": "Filtrar capas...",
+          "clearFilter": "Borrar filtro"
+        }
+      },
       "of": "de",
       "updating": "actualizando...",
       "layers": "capas"
@@ -123,6 +145,10 @@
       "noIdentifyView": "No hay ninguna vista de identificación configurada, se usa el formato de la Configuración del mapa.",
       "disableIdentify": "Desactivar identificación",
       "addIdentifyView": "Añadir nueva vista de identificación",
+      "htmlFrame": "Mostrar como página separada",
+      "htmlFrameTheme": "Aplicar el tema de MapStore",
+      "htmlFrameThemeHelp": "Aplica los estilos del tema de MapStore a la página, incluidos los estilos de botones, iconos y diseño. La página puede seguir usando sus propios estilos.",
+      "htmlFrameHelp": "Muestra la página tal como la envía el servidor, manteniendo sus estilos y scripts. La página se ejecuta separada del mapa y no puede interactuar con él.",
       "featureInfoFormatLbl": "Identificar el formato de respuesta",
       "featureInfoRequestOptions": {
         "title": "Opciones de solicitud",
@@ -130,7 +156,7 @@
         "maxItems": "Número de entidades",
         "maxItemsTooltip": "Número máximo de entidades devueltas por una solicitud de identificación. El valor predeterminado es 10.",
         "buffer": "Búfer (px)",
-        "bufferTooltip": "Parámetro del proveedor de GeoServer que amplía el radio de búsqueda de identificación alrededor del punto seleccionado, medido en píxeles de pantalla."
+        "bufferTooltip": "Amplía el radio de búsqueda de identificación alrededor del punto seleccionado, medido en píxeles de pantalla. Disponible para capas GeoServer y QGIS Server."
       },
       "guideText": "En la URL de la imagen, puede utilizar marcadores de posición como $\\{properties.YOUR_ATTRIBUTE\\} para hacer que la URL sea paramétrica, según los atributos de la característica. Admite URL o \"Data URI\" codificados en base64",
       "imageNotFound": "Es posible que esta imagen necesite una solicitud de información de función para renderizarse correctamente",
@@ -188,6 +214,7 @@
       "serverType": "Tipo de servidor",
       "formatError": "No fue posible recuperar el formato y el formato de la hoja de información del servicio configurado. Probablemente esté utilizando un servicio sin proveedor y no es compatible (por ejemplo, GeoNetwork)",
       "serverTypeOption": {
+        "qgis": "QGIS Server",
         "noVendor": "No Vendor",
         "geoserver": "GeoServer"
       },
@@ -1099,6 +1126,9 @@
       "s_layer": "Capa",
       "s_attributes": "Atributos",
       "s_sort": "Ordenado por",
+      "s_request_crs": "CRS de la solicitud",
+      "s_request_crs_info": "Elija el CRS utilizado para solicitar la geometría de búsqueda. El valor predeterminado es EPSG:4326. El CRS del mapa sigue la proyección activa; al cambiarla se borran las búsquedas que lo utilizan. Un CRS fijo no cambia con la proyección del mapa. La lista incluye las proyecciones registradas en MapStore.",
+      "s_map_crs": "CRS del mapa",
       "s_max_features": "Máximo de características",
       "s_max_zoom": "Nivel máximo de zoom",
       "s_wfs_props_label": "Propiedades del servicio WFS",
@@ -1905,6 +1935,7 @@
         "model": "p.ej. https://mydomain.com/filename.ifc",
         "arcgis": "p.ej. https://mydomain.com/arcgis/rest/services",
         "flatgeobuf": "e.g. https://mydomain.com/filename.fgb",
+        "geojson": "p.ej. https://mydomain.com/filename.geojson",
         "geonode": "e.g https://mydomaingeonode.com"
       },
       "type": "Tipo",
@@ -1940,6 +1971,7 @@
         "errorTitle": "Error",
         "errorSearchingRecords": "No se han encontrado algunos registros: {records} . Por favor revise la consulta param url",
         "warningAddCatalogService": "Introduzca una url y un título válidos",
+        "invalidGeoJSON": "La URL proporcionada no contiene datos GeoJSON válidos",
         "addCatalogService": "Servicio añadido correctamente",
         "duplicatedServiceTitle": "Ya existe un servicio con ese título, Por favor, cambie el título",
         "serviceDeletedCorrectly": "El servicio se ha eliminado correctamente",
@@ -2750,7 +2782,6 @@
         "tickAngleTooltip": "Define el ángulo de rotación de la etiqueta de marca en grados.",
         "fillTickValuesTooltip": "Rellenar con valores de filtro disponibles",
         "fillTickLabelsTooltip": "Autorrellenar las etiquetas correspondientes a los valores de marca",
-
         "defaultFilter": "Filtro predeterminado",
         "defaultFilterInfo": "Define un filtro para aplicar cuando no hay nada seleccionado. Sugerencia: si desea no mostrar nada cuando no hay nada seleccionado, cree un filtro que no devuelva ninguna característica",
         "noSelectionMode": "Modo sin selección",
@@ -4079,6 +4110,10 @@
       "Isochrone": {
         "description": "Este complemento permite calcular isócrones e isodistancias",
         "title": "Isochrone"
+      },
+      "AutoRefresh": {
+        "description": "Este complemento permite configurar un intervalo de tiempo para la actualización automática de las capas",
+        "title": "Auto Refresh"
       }
     },
     "contextCreator": {

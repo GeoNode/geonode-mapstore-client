@@ -132,6 +132,7 @@
       "serverType": "Servertyp",
       "formatError": "Det var inte möjligt att hämta format och informationsbladsformat från den konfigurerade tjänsten. Troligen använder du en tjänst utan leverantör och detta stöds inte (t.ex. GeoNetwork)",
       "serverTypeOption": {
+        "qgis": "QGIS Server",
         "noVendor": "Ingen leverantör",
         "geoserver": "GeoServer"
       },
@@ -1722,6 +1723,7 @@
         "model": "t.ex. https://mydomain.com/filename.ifc",
         "arcgis": "t.ex. https://mydomain.com/arcgis/rest/services",
         "flatgeobuf": "e.g. https://mydomain.com/filename.fgb",
+        "geojson": "t.ex. https://mydomain.com/filename.geojson",
         "geonode": "e.g https://mydomaingeonode.com"
       },
       "type": "Typ",

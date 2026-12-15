@@ -183,6 +183,7 @@
       "serverType": "Tipo de servidor",
       "formatError": "Não foi possível obter o formato e o formato da ficha de informação do serviço configurado. Provavelmente está a usar um serviço sem fornecedor e este não é suportado (ex. GeoNetwork)",
       "serverTypeOption": {
+        "qgis": "QGIS Server",
         "noVendor": "Sem fornecedor",
         "geoserver": "GeoServer"
       },
@@ -2149,6 +2150,7 @@
         "model": "ex. https://mydomain.com/filename.ifc",
         "arcgis": "ex. https://mydomain.com/arcgis/rest/services",
         "flatgeobuf": "ex. https://mydomain.com/filename.fgb",
+        "geojson": "ex. https://mydomain.com/filename.geojson",
         "geonode": "ex. https://mydomaingeonode.com"
       },
       "type": "Tipo",
