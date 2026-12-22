@@ -212,3 +212,7 @@ Note: not all configuration can be applied to the geonode-mapstore-client becaus
 </script>
 {% endblock %}
 ```
+
+## Override the plugins configuration of MapViewers
+
+The localConfig.json does not include the catalog of plugins available when creating and editing MapViewers. To change it (for example the default configuration of the plugins) see the {@tutorial 08-override-plugins-config} tutorial.

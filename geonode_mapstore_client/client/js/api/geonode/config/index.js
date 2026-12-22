@@ -83,6 +83,13 @@ export const applyPluginsConfigOverride = (pluginsConfig) => {
         });
 };
 
+/**
+ * Get the plugins configuration used by the context creator of MapViewers.
+ * The configuration is requested from the `/client/pluginsconfig` endpoint (pluginsConfig.json plus the active map extensions),
+ * the `window.__GEONODE_CONFIG__.overridePluginsConfig` hook is applied (see `applyPluginsConfigOverride`)
+ * and the result is cached, so the request and the hook run only once per page load.
+ * @return {Promise} promise resolving to the plugins configuration (an object with a `plugins` array)
+ */
 export const getDefaultPluginsConfig = () => {
     return cache?.pluginsConfig
         ? Promise.resolve(cache.pluginsConfig)
