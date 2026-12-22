@@ -46,6 +46,9 @@ export const UPDATE_LAYER_DATASET = 'GEONODE:UPDATE_LAYER_DATASET';
 export const SET_SELECTED_LAYER_DATASET = 'GEONODE:SET_SELECTED_LAYER_DATASET';
 export const REQUEST_RESOURCE = 'GEONODE:REQUEST_RESOURCE';
 export const SET_DATASET_EDIT_PERMISSIONS_ERROR = 'GEONODE:SET_DATASET_EDIT_PERMISSIONS_ERROR';
+export const REQUEST_DATASET_TIMESERIES = 'GEONODE:REQUEST_DATASET_TIMESERIES';
+export const SET_DATASET_TIMESERIES = 'GEONODE:SET_DATASET_TIMESERIES';
+export const LOADING_DATASET_TIMESERIES = 'GEONODE:LOADING_DATASET_TIMESERIES';
 
 /**
 * Actions for GeoNode resource
@@ -423,5 +426,27 @@ export function setDatasetEditPermissionsError(datasetEditPermissionError) {
     return {
         type: SET_DATASET_EDIT_PERMISSIONS_ERROR,
         datasetEditPermissionError
+    };
+}
+
+export function requestDatasetTimeSeries(pk) {
+    return {
+        type: REQUEST_DATASET_TIMESERIES,
+        pk
+    };
+}
+
+export function setDatasetTimeSeries(timeseries, pk) {
+    return {
+        type: SET_DATASET_TIMESERIES,
+        timeseries,
+        pk
+    };
+}
+
+export function loadingDatasetTimeSeries(loading) {
+    return {
+        type: LOADING_DATASET_TIMESERIES,
+        loading
     };
 }

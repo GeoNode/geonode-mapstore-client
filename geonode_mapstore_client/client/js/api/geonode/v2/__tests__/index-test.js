@@ -12,7 +12,8 @@ import axios from '@mapstore/framework/libs/ajax';
 import {
     createMap,
     updateMap,
-    getAssetsByPk
+    getAssetsByPk,
+    getDatasetTimeSettingsByPk
 } from '@js/api/geonode/v2';
 
 let mockAxios;
@@ -121,5 +122,28 @@ describe('GeoNode v2 api', () => {
             }
             done();
         });
+    });
+    it('should fetch dataset timeseries and propagate errors (getDatasetTimeSettingsByPk)', (done) => {
+        const pk = 7;
+        const timeseries = { supports_time: true, enabled: false };
+        mockAxios.onGet(new RegExp(`/api/v2/datasets/${pk}/timeseries`))
+            .replyOnce(200, timeseries)
+            .onGet(new RegExp(`/api/v2/datasets/${pk}/timeseries`))
+            .replyOnce(500, { detail: 'Failed' });
+
+        getDatasetTimeSettingsByPk(pk)
+            .then((response) => {
+                expect(response).toEqual(timeseries);
+                return getDatasetTimeSettingsByPk(pk);
+            })
+            .then(() => done(new Error('Expected rejection on 500')))
+            .catch((error) => {
+                try {
+                    expect(error.status).toBe(500);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            });
     });
 });

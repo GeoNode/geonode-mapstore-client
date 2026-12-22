@@ -155,7 +155,6 @@ def run_setup_hooks(*args, **kwargs):
             "alternate",
             "links",
             "featureinfo_custom_template",
-            "has_time",
             "default_style",
             "ptype",
             "extent",
@@ -268,7 +267,6 @@ def run_setup_hooks(*args, **kwargs):
             "default_style",
             "ptype",
             "store",
-            "has_time",
             "attribute_set",
             "data"
         ]

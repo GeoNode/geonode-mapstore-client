@@ -13,6 +13,7 @@ import { testEpic } from '@mapstore/framework/epics/__tests__/epicTestUtils';
 import {
     SAVING_RESOURCE,
     SAVE_SUCCESS,
+    SAVE_ERROR,
     saveContent,
     saveDirectContent,
     SAVE_CONTENT
@@ -21,8 +22,10 @@ import {
     RESET_GEO_LIMITS,
     SET_RESOURCE,
     SET_SELECTED_DATASET_PERMISSIONS,
-    UPDATE_SINGLE_RESOURCE
+    UPDATE_SINGLE_RESOURCE,
+    UPDATE_RESOURCE_PROPERTIES
 } from '@js/actions/gnresource';
+import { SHOW_NOTIFICATION } from '@mapstore/framework/actions/notifications';
 import {
     gnSaveContent,
     gnSaveDirectContent
@@ -393,6 +396,114 @@ describe('gnsave epics', () => {
                         style: 'new_style',
                         availableStyles: [{ name: 'new_style', title: 'New Style' }]
                     }],
+                    selected: ['layer-1']
+                }
+            }
+        );
+    });
+    it('should update timeseries and layer dimensions on dataset save', (done) => {
+        const id = 1;
+        const editedTimeseries = { supports_time: true, enabled: true, attribute: 2, presentation: 'LIST' };
+        const initialTimeseries = { supports_time: true, enabled: false };
+        mockAxios.onPatch(new RegExp(`datasets/${id}`)).reply(() => [200, {
+            dataset: { pk: id, data: { layerSettings: { dimensions: [{ name: 'time' }] } } }
+        }]);
+        mockAxios.onPut(new RegExp(`datasets/${id}/timeseries`)).reply(() => [200, {}]);
+
+        testEpic(
+            gnSaveContent,
+            5,
+            saveContent(id, { title: 'Dataset' }, false, false),
+            (actions) => {
+                try {
+                    expect(actions.map(({ type }) => type)).toEqual([
+                        SAVING_RESOURCE,
+                        SAVE_SUCCESS,
+                        SET_RESOURCE,
+                        UPDATE_SINGLE_RESOURCE,
+                        'UPDATE_NODE'
+                    ]);
+                    expect(mockAxios.history.put.length).toBe(1);
+                    expect(JSON.parse(mockAxios.history.put[0].data)).toEqual({
+                        enabled: true,
+                        attribute: 2,
+                        presentation: 'LIST'
+                    });
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            {
+                gnresource: {
+                    data: {
+                        pk: id,
+                        resource_type: 'dataset',
+                        subtype: 'vector',
+                        timeseries: editedTimeseries,
+                        attribute_set: [{ pk: 2, attribute: 'time_col' }]
+                    },
+                    initialResource: {
+                        resource_type: 'dataset',
+                        subtype: 'vector',
+                        timeseries: initialTimeseries
+                    }
+                },
+                map: { present: {} },
+                layers: {
+                    flat: [{ id: 'layer-1', pk: id, type: 'wms' }],
+                    selected: ['layer-1']
+                }
+            }
+        );
+    });
+    it('should keep timeseries dirty and notify when timeseries update fails after dataset save', (done) => {
+        const id = 1;
+        const editedTimeseries = { supports_time: true, enabled: true, attribute: 2, presentation: 'LIST' };
+        const initialTimeseries = { supports_time: true, enabled: false };
+        mockAxios.onPatch(new RegExp(`datasets/${id}`)).reply(() => [200, { dataset: { pk: id } }]);
+        mockAxios.onPut(new RegExp(`datasets/${id}/timeseries`)).reply(() => [500, { detail: 'GeoServer error' }]);
+
+        testEpic(
+            gnSaveContent,
+            6,
+            saveContent(id, { title: 'Dataset' }, false, false),
+            (actions) => {
+                try {
+                    expect(actions.map(({ type }) => type)).toEqual([
+                        SAVING_RESOURCE,
+                        SAVE_ERROR,
+                        SET_RESOURCE,
+                        UPDATE_RESOURCE_PROPERTIES,
+                        SHOW_NOTIFICATION,
+                        UPDATE_SINGLE_RESOURCE
+                    ]);
+                    expect(actions[2].data.timeseries).toEqual(initialTimeseries);
+                    expect(actions[3].properties.timeseries).toEqual(editedTimeseries);
+                    expect(actions[4].level).toBe('error');
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            {
+                gnresource: {
+                    data: {
+                        pk: id,
+                        resource_type: 'dataset',
+                        subtype: 'vector',
+                        timeseries: editedTimeseries,
+                        attribute_set: [{ pk: 2, attribute: 'time_col' }]
+                    },
+                    initialResource: {
+                        resource_type: 'dataset',
+                        subtype: 'vector',
+                        timeseries: initialTimeseries
+                    }
+                },
+                map: { present: {} },
+                layers: {
+                    flat: [{ id: 'layer-1', pk: id, type: 'wms' }],
                     selected: ['layer-1']
                 }
             }

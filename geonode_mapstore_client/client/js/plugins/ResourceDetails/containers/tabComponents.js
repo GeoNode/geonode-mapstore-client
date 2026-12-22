@@ -13,7 +13,7 @@ import DetailsData from '../components/DetailsData';
 import DetailsLinkedResources from '../components/DetailsLinkedResources';
 import DetailsSettings from '../components/DetailsSettings';
 import DetailsShare from '../components/DetailsShare';
-import { setResourceExtent, updateResourceProperties, updateResourceExtent  } from '@js/actions/gnresource';
+import { setResourceExtent, updateResourceProperties, updateResourceExtent, requestDatasetTimeSeries } from '@js/actions/gnresource';
 import { show } from '@mapstore/framework/actions/notifications';
 import { createSelector } from 'reselect';
 
@@ -25,7 +25,14 @@ const tabComponents = {
     })), { onSetExtent: setResourceExtent, onUpdateExtent: updateResourceExtent })(DetailsLocations),
     'relations': DetailsLinkedResources,
     'assets': connect(() => ({}), { onNotify: show })(DetailsAssets),
-    'data': connect(() => ({}), { onChange: updateResourceProperties })(DetailsData),
+    'data': connect(createSelector([
+        state => state?.gnresource?.timeseriesLoading
+    ], (timeseriesLoading) => ({
+        timeseriesLoading
+    })), {
+        onChange: updateResourceProperties,
+        onRequestTimeSeries: requestDatasetTimeSeries
+    })(DetailsData),
     'share': DetailsShare,
     'settings': connect(() => ({}), { onChange: updateResourceProperties })(DetailsSettings)
 };

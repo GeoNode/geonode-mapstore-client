@@ -193,6 +193,7 @@ export const getDataPayload = (state, resourceType) => {
             // we need to omit id and bbox as they are generated any time when the dataset is converted to a layer from Geonode resource
             'id',
             'bbox',
+            'dimensions',
             'extendedParams',
             'availableStyles',
             'infoFormats',
@@ -351,8 +352,8 @@ export function isResourceDataEqual(state, initialData = {}, currentData = {}) {
         const initialLayerData = {
             ...selectedLayerInitial,
             ...initialData,
-            // id and bbox could be persisted by previous versions, but they are not part of the saved payload anymore
-            ...(initialData?.layerSettings && { layerSettings: omit(initialData.layerSettings, ['id', 'bbox']) })
+            // id, bbox, and dimensions are managed/generated separately and should not trigger dirty state
+            ...(initialData?.layerSettings && { layerSettings: omit(initialData.layerSettings, ['id', 'bbox', 'dimensions']) })
         };
         const initialStyle = getInitialDatasetLayerStyle(state);
 

@@ -5,7 +5,7 @@
  * This source code is licensed under the BSD-style license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 import PropTypes from 'prop-types';
 import Text from '@mapstore/framework/components/layout/Text';
@@ -39,8 +39,8 @@ const parseAttributeData = (fields) => {
 };
 
 
-const DetailsData = ({ fields, resource, onChange }) => {
-    const attributeData = parseAttributeData(fields);
+const DetailsData = ({ fields, resource, onChange, timeseriesLoading, onRequestTimeSeries }) => {
+    const attributeData = useMemo(() => parseAttributeData(fields), [fields]);
     return (
         <FlexBox column gap="sm" className="gn-details-data _padding-tb-md">
             <FlexBox column className="gn-details-data-table">
@@ -66,7 +66,12 @@ const DetailsData = ({ fields, resource, onChange }) => {
                     </table>
                 </Text>
             </FlexBox>
-            <TimeSeriesSettings resource={resource} onChange={onChange} />
+            <TimeSeriesSettings
+                resource={resource}
+                onChange={onChange}
+                timeseriesLoading={timeseriesLoading}
+                onRequestTimeSeries={onRequestTimeSeries}
+            />
         </FlexBox>
     );
 };

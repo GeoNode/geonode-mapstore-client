@@ -53,6 +53,8 @@ import {
     setResourceType,
     setResourceId,
     setResource,
+    SET_RESOURCE,
+    RESOURCE_ERROR,
     REQUEST_NEW_RESOURCE_CONFIG,
     REQUEST_RESOURCE_CONFIG,
     resetResourceState,
@@ -72,7 +74,10 @@ import {
     UPDATE_RESOURCE_EXTENT,
     updateResourceExtentLoading,
     setDatasetEditPermissionsError,
-    LOADING_RESOURCE_CONFIG
+    LOADING_RESOURCE_CONFIG,
+    REQUEST_DATASET_TIMESERIES,
+    setDatasetTimeSeries,
+    loadingDatasetTimeSeries
 } from '@js/actions/gnresource';
 
 import {
@@ -99,7 +104,6 @@ import {
     toMapStoreMapConfig,
     getCataloguePath,
     isDefaultDatasetSubtype,
-    resourceHasPermission,
     canEditMap,
     parseMapLayerData
 } from '@js/utils/ResourceUtils';
@@ -203,16 +207,7 @@ const resourceTypes = {
                             : getResourceByPk(pk)
                 ])
                     .then((response) => {
-                        const [, gnLayer] = response ?? [];
-                        if (gnLayer?.has_time && resourceHasPermission(gnLayer, 'change_resourcebase')) {
-                            // fetch timeseries when applicable
-                            return getDatasetTimeSettingsByPk(pk)
-                                .then((timeseries) => response.concat(timeseries));
-                        }
-                        return response;
-                    })
-                    .then((response) => {
-                        const [mapConfig, gnLayer, timeseries] = response;
+                        const [mapConfig, gnLayer] = response;
                         const newLayer = options?.isSamePreviousResource
                             ? selectedLayer // keep configuration for other pages when resource id is the same (eg: filters)
                             : resourceToLayerConfig(gnLayer);
@@ -223,7 +218,7 @@ const resourceTypes = {
                         const mapLayerData = options?.isSamePreviousResource
                             ? options.mapLayerData
                             : parseMapLayerData(gnLayer?.data);
-                        return [mapConfig, {...gnLayer, timeseries}, newLayer, mapLayerData];
+                        return [mapConfig, gnLayer, newLayer, mapLayerData];
                     })
             )
                 .switchMap((response) => {
@@ -259,10 +254,19 @@ const resourceTypes = {
                         ? getApproximateViewForExtent(extent, projection)
                         : { zoom: DATASET_FALLBACK_ZOOM };
 
+                    const savedTime = mapLayerData?.layerSettings?.params?.time;
+                    const [savedCurrentTime, savedOffsetTime] = typeof savedTime === 'string' ? savedTime.split('/') : [];
+
                     return Observable.concat(
                         Observable.of(
                             configureMap({
                                 ...mapConfig,
+                                ...(savedCurrentTime && {
+                                    dimensionData: {
+                                        currentTime: savedCurrentTime,
+                                        ...(savedOffsetTime && { offsetTime: savedOffsetTime })
+                                    }
+                                }),
                                 map: {
                                     ...mapConfig.map,
                                     ...mapLayerData?.mapConfig?.map,
@@ -829,20 +833,12 @@ export const gnSelectResourceEpic = (action$, store) =>
                         .then((compactPermissions) => compactPermissions)
                         .catch(() => null)
                     : Promise.resolve(null)
-            ])
-                .then((response) => {
-                    const [resource] = response ?? [];
-                    if (resource?.has_time && resourceHasPermission(resource, 'change_resourcebase')) {
-                        return getDatasetTimeSettingsByPk(pk)
-                            .then((timeseries) => response.concat(timeseries));
-                    }
-                    return response;
-                }))
+            ]))
                 .switchMap((response) => {
-                    const [resource, compactPermissions, timeseries] = response ?? [];
+                    const [resource, compactPermissions] = response ?? [];
                     return Observable.of(
                         setResourceType(resourceType),
-                        setResource(getResourceWithDetail({...resource, timeseries})),
+                        setResource(getResourceWithDetail(resource)),
                         ...(compactPermissions ? [setResourceCompactPermissions(compactPermissions)] : [])
                     );
                 })
@@ -917,6 +913,26 @@ export const gnUpdateEditProjectionEpic = (action$, store) =>
             return Observable.of(setCanEditProjection(canEdit));
         });
 
+export const gnRequestDatasetTimeSeries = (action$, store) =>
+    action$.ofType(REQUEST_DATASET_TIMESERIES)
+        .filter(() => {
+            const state = store.getState();
+            return state?.gnresource?.data?.timeseries === undefined && !state?.gnresource?.timeseriesLoading;
+        })
+        .switchMap(({ pk }) =>
+            Observable.defer(() => getDatasetTimeSettingsByPk(pk))
+                .switchMap((timeseries) => Observable.of(setDatasetTimeSeries(timeseries, pk)))
+                .catch((error) => Observable.of(
+                    setDatasetTimeSeries(null, pk),
+                    (error?.status === 404 ? warningNotification : errorNotification)({
+                        title: 'gnviewer.timeSeriesSetting.loadErrorTitle',
+                        message: error?.data?.message || error?.data?.detail || error?.message || 'gnviewer.timeSeriesSetting.loadErrorMessage'
+                    })
+                ))
+                .startWith(loadingDatasetTimeSeries(true))
+                .takeUntil(action$.ofType(RESOURCE_ERROR, SET_RESOURCE).filter((a) => a.type === RESOURCE_ERROR || a.data?.pk !== pk))
+        );
+
 export default {
     gnViewerRequestNewResourceConfig,
     gnViewerRequestResourceConfig,
@@ -929,5 +945,6 @@ export default {
     gnManageLinkedResource,
     gnSelectResourceEpic,
     gnUpdateResourceExtent,
-    gnUpdateEditProjectionEpic
+    gnUpdateEditProjectionEpic,
+    gnRequestDatasetTimeSeries
 };

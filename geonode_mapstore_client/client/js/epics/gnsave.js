@@ -12,6 +12,7 @@ import get from 'lodash/get';
 import castArray from 'lodash/castArray';
 import omit from 'lodash/omit';
 import isEmpty from 'lodash/isEmpty';
+import isEqual from 'lodash/isEqual';
 
 import { mapInfoSelector } from '@mapstore/framework/selectors/map';
 import { userSelector } from '@mapstore/framework/selectors/security';
@@ -187,32 +188,54 @@ const SaveAPI = {
     },
     [ResourceTypes.DATASET]: (state, id, body) => {
         const currentResource = getResourceData(state);
+        const initialTimeseries = state?.gnresource?.initialResource?.timeseries;
         const timeseries = currentResource?.timeseries;
-        const updatedBody = {
-            ...body,
-            data: {
-                ...body?.data,
-                layerSettings: {
-                    ...body?.data?.layerSettings,
-                    dimensions: timeseries?.has_time ? getDimensions({...currentResource, has_time: true}) : []
+        // update timeseries when the dataset supports time and the user modified the form
+        const shouldUpdateTimeSeries = !!(timeseries?.supports_time && !isEqual(timeseries, initialTimeseries));
+        const selectedLayer = layersSelector(state)?.find((l) => l.pk === currentResource?.pk);
+        // preserve layer dimensions when timeseries is undefined or unsupported
+        const dimensions = timeseries?.supports_time
+            ? (timeseries.enabled ? getDimensions(currentResource) : [])
+            : (selectedLayer?.dimensions ?? state?.gnresource?.mapLayerData?.layerSettings?.dimensions ?? []);
+        const updatedBody = (body?.data || shouldUpdateTimeSeries)
+            ? {
+                ...body,
+                data: {
+                    ...body?.data,
+                    layerSettings: {
+                        ...body?.data?.layerSettings,
+                        dimensions
+                    }
                 }
-            },
-            ...(timeseries && { has_time: timeseries?.has_time })
-        };
+            }
+            : body;
         const { request, actions } = setDefaultStyle(state, id); // set default style, if modified
         return request().then(() => {
             const patchResource = !isDefaultDatasetSubtype(currentResource?.subtype) ? updateResourceAPI : updateDataset;
             return (id
-            // perform dataset and timeseries updates sequentially to avoid race conditions
-                ? patchResource(id, updatedBody).then((resource) =>
-                    timeseries ? updateDatasetTimeSeries(id, timeseries).then(() => resource) : Promise.resolve(resource)
-                ) : Promise.resolve())
-                .then((_resource) => {
+                // perform dataset and timeseries updates sequentially so dataset update takes precedence
+                ? patchResource(id, updatedBody).then((resource) => {
+                    if (!shouldUpdateTimeSeries) {
+                        return { resource };
+                    }
+                    return updateDatasetTimeSeries(id, omit(timeseries, 'supports_time'))
+                        .then(() => ({ resource }))
+                        .catch((timeSeriesError) => ({ resource, timeSeriesError }));
+                })
+                : Promise.resolve({ resource: undefined }))
+                .then(({ resource: _resource, timeSeriesError }) => {
                     let resource = omit(_resource, 'default_style');
-                    if (timeseries) {
-                        const layerId = layersSelector(state)?.find((l) => l.pk === resource?.pk)?.id;
+                    if (timeSeriesError) {
+                        return { isTimeSeriesError: true, resource, actions, error: timeSeriesError };
+                    }
+                    if (shouldUpdateTimeSeries) {
+                        const layerId = selectedLayer?.id;
                         // actions to be dispacted are added to response array
-                        return [resource, updateNode(layerId, 'layers', { dimensions: get(resource, 'data.layerSettings.dimensions', []) }), ...actions];
+                        return [
+                            resource,
+                            ...(layerId ? [updateNode(layerId, 'layers', { dimensions: get(resource, 'data.layerSettings.dimensions', []) })] : []),
+                            ...actions
+                        ];
                     }
                     return [resource, ...actions];
                 });
@@ -254,9 +277,13 @@ export const gnSaveContent = (action$, store) =>
                 ...(extent && { extent })
             };
             const { compactPermissions } = getPermissionsPayload(state);
+            const initialTimeseries = state?.gnresource?.initialResource?.timeseries;
             return Observable.defer(() => SaveAPI[contentType](state, action.id, body, action.reload))
                 .switchMap((response) => {
-                    let [resource, ...actions] = castArray(response);
+                    const isTimeSeriesError = !!response?.isTimeSeriesError;
+                    let [resource, ...actions] = isTimeSeriesError
+                        ? [response.resource, ...(response.actions || [])]
+                        : castArray(response);
                     if (action.reload) {
                         if (contentType === ResourceTypes.VIEWER) {
                             const sourcepk = get(state, 'router.location.pathname', '').split('/').pop();
@@ -279,22 +306,30 @@ export const gnSaveContent = (action$, store) =>
                     // adding default style upon saving resource for correct style comparison
                     const defaultStyle =  currentStyle ? { sld_title: currentStyle.title, name: selectedLayer?.style } : null;
                     resource = {...resource, default_style: defaultStyle};
+                    const tsError = response?.error;
+                    const getNotification = () => {
+                        if (isTimeSeriesError) {
+                            return errorNotification({
+                                title: 'gnviewer.timeSeriesSetting.saveErrorTitle',
+                                message: tsError?.data?.message || tsError?.data?.detail || tsError?.message || 'gnviewer.timeSeriesSetting.saveErrorMessage'
+                            });
+                        }
+                        return action.showNotifications === true
+                            ? successNotification({title: "saveDialog.saveSuccessTitle", message: "saveDialog.saveSuccessMessage"})
+                            : warningNotification(action.showNotifications);
+                    };
                     return Observable.merge(
                         Observable.of(
-                            saveSuccess(resource),
+                            isTimeSeriesError ? saveError(tsError?.data || tsError?.message) : saveSuccess(resource),
                             setResource({
                                 ...currentResource,
                                 ...body,
-                                ...resource
+                                ...resource,
+                                ...(isTimeSeriesError && { timeseries: initialTimeseries })
                             }),
+                            ...(isTimeSeriesError ? [updateResourceProperties({ timeseries: currentResource?.timeseries })] : []),
+                            ...(action.showNotifications || isTimeSeriesError ? [getNotification()] : []),
                             updateResource(resource),
-                            ...(action.showNotifications
-                                ? [
-                                    action.showNotifications === true
-                                        ? successNotification({title: "saveDialog.saveSuccessTitle", message: "saveDialog.saveSuccessMessage"})
-                                        : warningNotification(action.showNotifications)
-                                ]
-                                : []),
                             ...actions // additional actions to be dispatched
                         ),
                         ...(compactPermissions ? [

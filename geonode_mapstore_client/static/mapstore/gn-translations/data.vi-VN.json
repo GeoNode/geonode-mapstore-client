@@ -418,7 +418,11 @@
                 "seconds": "Seconds",
                 "additionalHelp": "Additional Help",
                 "helpText": "<div><h5><b>Enabling Time</b></h5><p>A dataset can support one or two time attributes. If a single attribute is used, the dataset is considered to contain data that is valid at single points in time. If two attributes are used, the second attribute represents the end of a valid period  hence the dataset is considered to contain data that is valid at certain periods in time.</p><h5><b>Selecting an Attribute</b></h5><p>A time attribute can be:</p><ul><li>An existing date</li><li>Text that can be converted to a timestamp</li><li>A number representing a year</li></ul></div>",
-                "helpTextAttribute": "Either Attribute or End attribute must be provided and cannot be empty"
+                "helpTextAttribute": "Either Attribute or End attribute must be provided and cannot be empty",
+                "loadErrorTitle": "Time series configuration",
+                "loadErrorMessage": "Could not load time series configuration",
+                "saveErrorTitle": "Time series update failed",
+                "saveErrorMessage": "The dataset was saved, but updating the time series configuration failed."
             },
             "preserveUploadedMetadata": "Preserve uploaded metadata",
             "approveResource": "Approved",

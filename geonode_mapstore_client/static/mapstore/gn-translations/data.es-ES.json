@@ -458,7 +458,11 @@
                 "seconds": "Segundos",
                 "additionalHelp": "Ayuda adicional",
                 "helpText": "<div><h5><b>Habilitar tiempo</b></h5><p>Un conjunto de datos puede soportar uno o dos atributos de tiempo. Si se utiliza un solo atributo, se considera que el conjunto de datos contiene datos válidos en puntos únicos en el tiempo. Si se utilizan dos atributos, el segundo atributo representa el final de un período válido, por lo tanto, se considera que el conjunto de datos contiene datos válidos en ciertos períodos de tiempo.</p><h5><b>Seleccionar un atributo</b></h5><p>Un atributo de tiempo puede ser:</p><ul><li>Una fecha existente</li><li>Texto que se puede convertir en una marca de tiempo</li><li>Un número que representa un año</li></ul></div>",
-                "helpTextAttribute": "Se debe proporcionar el Atributo o el Atributo final y no pueden estar vacíos"
+                "helpTextAttribute": "Se debe proporcionar el Atributo o el Atributo final y no pueden estar vacíos",
+                "loadErrorTitle": "Configuración de series temporales",
+                "loadErrorMessage": "No se pudo cargar la configuración de series temporales",
+                "saveErrorTitle": "Error al actualizar la serie temporal",
+                "saveErrorMessage": "El conjunto de datos se guardó, pero falló la actualización de la configuración de series temporales."
             },
             "preserveUploadedMetadata": "Conservar metadatos cargados",
             "approveResource": "Aprobado",
