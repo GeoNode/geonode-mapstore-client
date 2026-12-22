@@ -406,6 +406,12 @@
             "assetsLoadError": "Failed to load assets",
             "settings": "Configurações",
             "resourceManagement": "Gerenciamento de recursos",
+            "timeSeriesSetting": {
+                "loadErrorTitle": "Configuração de série temporal",
+                "loadErrorMessage": "Não foi possível carregar a configuração de série temporal",
+                "saveErrorTitle": "Falha ao atualizar a série temporal",
+                "saveErrorMessage": "O conjunto de dados foi salvo, mas a atualização da configuração de série temporal falhou."
+            },
             "preserveUploadedMetadata": "Preservar os metadados carregados",
             "approveResource": "Aprovado",
             "publishResource": "Publicado",

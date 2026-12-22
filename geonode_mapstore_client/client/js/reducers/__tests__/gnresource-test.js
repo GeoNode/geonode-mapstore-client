@@ -19,7 +19,9 @@ import {
     editThumbnailResource,
     setResourceThumbnail,
     enableMapThumbnailViewer,
-    setMapViewerLinkedResource
+    setMapViewerLinkedResource,
+    loadingDatasetTimeSeries,
+    setDatasetTimeSeries
 } from '@js/actions/gnresource';
 
 describe('gnresource reducer', () => {
@@ -135,5 +137,44 @@ describe('gnresource reducer', () => {
                 id: "test"
             }
         });
+    });
+    it('should handle loadingDatasetTimeSeries and setDatasetTimeSeries', () => {
+        const loadingState = gnresource({}, loadingDatasetTimeSeries(true));
+        expect(loadingState.timeseriesLoading).toBe(true);
+
+        const timeseries = { supports_time: true, enabled: true, attribute: 5 };
+        const state = gnresource({
+            initialResource: { pk: 1 },
+            data: { pk: 1 },
+            timeseriesLoading: true
+        }, setDatasetTimeSeries(timeseries, 1));
+
+        expect(state.timeseriesLoading).toBe(false);
+        expect(state.data.timeseries).toEqual(timeseries);
+        expect(state.initialResource.timeseries).toEqual(timeseries);
+
+        const staleState = gnresource(state, setDatasetTimeSeries({ supports_time: false }, 99));
+        expect(staleState).toBe(state);
+    });
+    it('should preserve timeseries and timeseriesLoading on same-resource reload and clear on different pk or error', () => {
+        const sameResourceState = gnresource({
+            initialResource: { pk: 1, timeseries: { supports_time: true, enabled: false } },
+            data: { pk: 1, timeseries: { supports_time: true, enabled: true } },
+            timeseriesLoading: true
+        }, setResource({ pk: 1, title: 'Reloaded' }));
+        expect(sameResourceState.timeseriesLoading).toBe(true);
+        expect(sameResourceState.data.timeseries).toEqual({ supports_time: true, enabled: true });
+        expect(sameResourceState.initialResource.timeseries).toEqual({ supports_time: true, enabled: false });
+
+        const newResourceState = gnresource(sameResourceState, setResource({ pk: 2, title: 'Other' }));
+        expect(newResourceState.timeseriesLoading).toBe(undefined);
+        expect(newResourceState.data.timeseries).toBe(undefined);
+        expect(newResourceState.initialResource.timeseries).toBe(undefined);
+
+        const errorState = gnresource({
+            data: { pk: 1 },
+            timeseriesLoading: true
+        }, resourceError('err'));
+        expect(errorState.timeseriesLoading).toBe(undefined);
     });
 });

@@ -459,7 +459,11 @@
                 "seconds": "Secondes",
                 "additionalHelp": "Aide supplémentaire",
                 "helpText": "<div><h5><b>Activation du temps</b></h5><p>Un jeu de données peut prendre en charge un ou deux attributs temporels. Si un seul attribut est utilisé, le jeu de données est considéré comme contenant des données valides à des points uniques dans le temps. Si deux attributs sont utilisés, le second attribut représente la fin d'une période valide, le jeu de données est donc considéré comme contenant des données valides à certaines périodes dans le temps.</p><h5><b>Sélection d'un attribut</b></h5><p>Un attribut temporel peut être :</p><ul><li>Une date existante</li><li>Un texte pouvant être converti en horodatage</li><li>Un nombre représentant une année</li></ul></div>",
-                "helpTextAttribute": "L'attribut ou l'attribut de fin doit être fourni et ne peut pas être vide"
+                "helpTextAttribute": "L'attribut ou l'attribut de fin doit être fourni et ne peut pas être vide",
+                "loadErrorTitle": "Configuration des séries temporelles",
+                "loadErrorMessage": "Impossible de charger la configuration des séries temporelles",
+                "saveErrorTitle": "Échec de la mise à jour des séries temporelles",
+                "saveErrorMessage": "Le jeu de données a été enregistré, mais la mise à jour de la configuration des séries temporelles a échoué."
             },
             "preserveUploadedMetadata": "Conserver les métadonnées téléchargées",
             "approveResource": "Approuvé",

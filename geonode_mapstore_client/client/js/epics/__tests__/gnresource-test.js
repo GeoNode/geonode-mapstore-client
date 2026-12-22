@@ -9,7 +9,7 @@
 import expect from 'expect';
 import MockAdapter from 'axios-mock-adapter';
 import axios from '@mapstore/framework/libs/ajax';
-import { testEpic } from '@mapstore/framework/epics/__tests__/epicTestUtils';
+import { testEpic, addTimeoutEpic, TEST_TIMEOUT } from '@mapstore/framework/epics/__tests__/epicTestUtils';
 import {
     gnViewerSetNewResourceThumbnail,
     closeInfoPanelOnMapClick,
@@ -17,7 +17,8 @@ import {
     closeResourceDetailsOnMapInfoOpen,
     gnUpdateResourceExtent,
     gnUpdateBackgroundEditEpic,
-    gnUpdateEditProjectionEpic
+    gnUpdateEditProjectionEpic,
+    gnRequestDatasetTimeSeries
 } from '@js/epics/gnresource';
 import { SAVE_SUCCESS } from '@mapstore/framework/actions/featuregrid';
 import {
@@ -25,7 +26,11 @@ import {
     UPDATE_RESOURCE_PROPERTIES,
     UPDATE_SINGLE_RESOURCE,
     UPDATE_RESOURCE_EXTENT_LOADING,
-    updateResourceExtent
+    updateResourceExtent,
+    requestDatasetTimeSeries,
+    setResource,
+    LOADING_DATASET_TIMESERIES,
+    SET_DATASET_TIMESERIES
 } from '@js/actions/gnresource';
 import { clickOnMap } from '@mapstore/framework/actions/map';
 import { SET_CONTROL_PROPERTY } from '@mapstore/framework/actions/controls';
@@ -384,6 +389,98 @@ describe('gnresource epics', () => {
                 done();
             },
             testState
+        );
+    });
+    it('should fetch dataset timeseries lazily on REQUEST_DATASET_TIMESERIES', (done) => {
+        const pk = 10;
+        const timeseries = { supports_time: true, enabled: false };
+        mockAxios.onGet(new RegExp(`datasets/${pk}/timeseries`)).reply(200, timeseries);
+
+        testEpic(
+            gnRequestDatasetTimeSeries,
+            2,
+            requestDatasetTimeSeries(pk),
+            (actions) => {
+                try {
+                    expect(actions.map(({ type }) => type)).toEqual([
+                        LOADING_DATASET_TIMESERIES,
+                        SET_DATASET_TIMESERIES
+                    ]);
+                    expect(actions[0].loading).toBe(true);
+                    expect(actions[1].timeseries).toEqual(timeseries);
+                    expect(actions[1].pk).toBe(pk);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            { gnresource: {} }
+        );
+    });
+    it('should cancel in-flight timeseries fetch when switching to another resource', (done) => {
+        const pk = 10;
+        mockAxios.onGet(new RegExp(`datasets/${pk}/timeseries`)).reply(() =>
+            new Promise((resolve) => setTimeout(() => resolve([200, { supports_time: true, enabled: true }]), 20))
+        );
+
+        testEpic(
+            addTimeoutEpic(gnRequestDatasetTimeSeries, 80),
+            2,
+            [requestDatasetTimeSeries(pk), setResource({ pk: 20, title: 'Other' })],
+            (actions) => {
+                try {
+                    expect(actions.map(({ type }) => type)).toEqual([
+                        LOADING_DATASET_TIMESERIES,
+                        TEST_TIMEOUT
+                    ]);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            { gnresource: { data: { pk } } }
+        );
+    });
+    it('should skip timeseries fetch when already loaded or loading', (done) => {
+        testEpic(
+            gnRequestDatasetTimeSeries,
+            0,
+            requestDatasetTimeSeries(10),
+            () => {
+                try {
+                    expect(mockAxios.history.get.length).toBe(0);
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            { gnresource: { data: { timeseries: { supports_time: false } } } }
+        );
+    });
+    it('should notify and clear timeseries on REQUEST_DATASET_TIMESERIES error', (done) => {
+        const pk = 10;
+        mockAxios.onGet(new RegExp(`datasets/${pk}/timeseries`)).reply(404, { detail: 'Not found' });
+
+        testEpic(
+            gnRequestDatasetTimeSeries,
+            3,
+            requestDatasetTimeSeries(pk),
+            (actions) => {
+                try {
+                    expect(actions.map(({ type }) => type)).toEqual([
+                        LOADING_DATASET_TIMESERIES,
+                        SET_DATASET_TIMESERIES,
+                        SHOW_NOTIFICATION
+                    ]);
+                    expect(actions[1].timeseries).toBe(null);
+                    expect(actions[1].pk).toBe(pk);
+                    expect(actions[2].level).toBe('warning');
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+            },
+            { gnresource: {} }
         );
     });
 });

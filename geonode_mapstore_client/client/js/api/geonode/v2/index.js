@@ -296,7 +296,7 @@ export const getDatasetByPk = (pk) => {
 
 export const getDatasetTimeSettingsByPk = (pk) => {
     return axios.get(getEndpointUrl(DATASETS, `/${pk}/timeseries`))
-        .then(({ data }) => data).catch(() => {});
+        .then(({ data }) => data);
 };
 
 export const getDocumentByPk = (pk) => {

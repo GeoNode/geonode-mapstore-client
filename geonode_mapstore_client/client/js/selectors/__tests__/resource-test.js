@@ -538,7 +538,7 @@ describe('resource selector', () => {
         expect(isResourceDataEqual(state, initialData, currentData)).toBeFalsy();
 
     });
-    it('test getDataPayload DATASET does not persist id and bbox from Geonode', () => {
+    it('test getDataPayload DATASET does not persist id, bbox, and dimensions from Geonode', () => {
         const state = {
             gnresource: {
                 type: ResourceTypes.DATASET
@@ -556,7 +556,8 @@ describe('resource selector', () => {
                     type: 'wms',
                     name: 'geonode:layer',
                     opacity: 0.5,
-                    bbox: { crs: 'EPSG:4326', bounds: { minx: 0, miny: 0, maxx: 1, maxy: 1 } }
+                    bbox: { crs: 'EPSG:4326', bounds: { minx: 0, miny: 0, maxx: 1, maxy: 1 } },
+                    dimensions: [{ name: 'time', source: { type: 'multidim-extension' } }]
                 }],
                 selected: ['layer-1']
             }
@@ -564,14 +565,16 @@ describe('resource selector', () => {
         const { layerSettings } = getDataPayload(state);
         expect(layerSettings.id).toBe(undefined);
         expect(layerSettings.bbox).toBe(undefined);
+        expect(layerSettings.dimensions).toBe(undefined);
         expect(layerSettings.name).toBe('geonode:layer');
         expect(layerSettings.opacity).toBe(0.5);
     });
-    it('test isResourceDataEqual DATASET ignores id and bbox persisted in the initial layer settings', () => {
+    it('test isResourceDataEqual DATASET ignores id, bbox, and dimensions persisted in the initial layer settings', () => {
         const initialData = {
             layerSettings: {
                 id: 'persisted-id',
                 bbox: { crs: 'EPSG:4326', bounds: { minx: 0, miny: 0, maxx: 1, maxy: 1 } },
+                dimensions: [{ name: 'time' }],
                 name: 'geonode:layer',
                 opacity: 0.5
             },

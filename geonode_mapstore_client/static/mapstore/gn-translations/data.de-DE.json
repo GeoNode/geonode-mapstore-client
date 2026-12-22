@@ -460,7 +460,11 @@
                 "seconds": "Sekunden",
                 "additionalHelp": "Zusätzliche Hilfe",
                 "helpText": "<div><h5><b>Zeit aktivieren</b></h5><p>Ein Datensatz kann ein oder zwei Zeitattribute unterstützen. Wenn ein einzelnes Attribut verwendet wird, wird davon ausgegangen, dass der Datensatz Daten enthält, die zu bestimmten Zeitpunkten gültig sind. Wenn zwei Attribute verwendet werden, stellt das zweite Attribut das Ende eines gültigen Zeitraums dar, daher wird davon ausgegangen, dass der Datensatz Daten enthält, die zu bestimmten Zeiträumen gültig sind.</p><h5><b>Auswahl eines Attributs</b></h5><p>Ein Zeitattribut kann sein:</p><ul><li>Ein vorhandenes Datum</li><li>Text, der in einen Zeitstempel umgewandelt werden kann</li><li>Eine Zahl, die ein Jahr darstellt</li></ul></div>",
-                "helpTextAttribute": "Entweder Attribut oder Endattribut muss angegeben werden und darf nicht leer sein"
+                "helpTextAttribute": "Entweder Attribut oder Endattribut muss angegeben werden und darf nicht leer sein",
+                "loadErrorTitle": "Zeitreihenkonfiguration",
+                "loadErrorMessage": "Zeitreihenkonfiguration konnte nicht geladen werden",
+                "saveErrorTitle": "Aktualisierung der Zeitreihe fehlgeschlagen",
+                "saveErrorMessage": "Der Datensatz wurde gespeichert, aber die Aktualisierung der Zeitreihenkonfiguration ist fehlgeschlagen."
             },
             "preserveUploadedMetadata": "Hochgeladene Metadaten beibehalten",
             "approveResource": "Genehmigt",

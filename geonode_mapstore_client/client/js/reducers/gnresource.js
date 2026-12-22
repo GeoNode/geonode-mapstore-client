@@ -39,7 +39,9 @@ import {
     UPDATE_LAYER_DATASET,
     SET_SELECTED_LAYER_DATASET,
     UPDATE_RESOURCE_EXTENT_LOADING,
-    SET_DATASET_EDIT_PERMISSIONS_ERROR
+    SET_DATASET_EDIT_PERMISSIONS_ERROR,
+    SET_DATASET_TIMESERIES,
+    LOADING_DATASET_TIMESERIES
 } from '@js/actions/gnresource';
 import {
     cleanCompactPermissions,
@@ -94,9 +96,20 @@ function gnresource(state = defaultState, action) {
         // survives same-resource page transitions, where the SET_RESOURCE
         // reducer otherwise strips `data` from `state.gnresource.data`.
         const isDataset = state.type === ResourceTypes.DATASET;
-        return {...state,
+        const isSameResource = actionData?.pk && actionData.pk === state.data?.pk;
+        const baseState = isSameResource ? state : omit(state, ['timeseriesLoading']);
+        if (isSameResource && updatedResource.timeseries === undefined && state.data?.timeseries !== undefined) {
+            updatedResource.timeseries = state.data.timeseries;
+        }
+        const initialResource = {
+            ...actionData,
+            ...(isSameResource && actionData.timeseries === undefined && state.initialResource?.timeseries !== undefined && {
+                timeseries: state.initialResource.timeseries
+            })
+        };
+        return {...baseState,
             error: null,
-            initialResource: { ...actionData },
+            initialResource,
             data: updatedResource,
             ...(isDataset && { mapLayerData: parseMapLayerData(data) }),
             loading: false,
@@ -105,7 +118,7 @@ function gnresource(state = defaultState, action) {
     }
     case RESOURCE_ERROR: {
         return {
-            ...state,
+            ...omit(state, ['timeseriesLoading']),
             initialResource: null,
             data: null,
             error: action.error,
@@ -307,6 +320,31 @@ function gnresource(state = defaultState, action) {
         return {
             ...state,
             datasetEditPermissionError: action.datasetEditPermissionError
+        };
+    case LOADING_DATASET_TIMESERIES:
+        return {
+            ...state,
+            timeseriesLoading: action.loading
+        };
+    case SET_DATASET_TIMESERIES:
+        if (action.pk !== undefined && state.data?.pk !== action.pk) {
+            return state;
+        }
+        return {
+            ...state,
+            ...(state.initialResource && {
+                initialResource: {
+                    ...state.initialResource,
+                    timeseries: action.timeseries
+                }
+            }),
+            ...(state.data && {
+                data: {
+                    ...state.data,
+                    timeseries: action.timeseries
+                }
+            }),
+            timeseriesLoading: false
         };
     default:
         return state;
