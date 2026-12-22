@@ -268,6 +268,7 @@
 {% block override_local_config %}
 {% comment %}
 <script>
+    // override the localConfig.json
     window.__GEONODE_CONFIG__.overrideLocalConfig = function(localConfig, _) {
         /*
         _ is a subset of lodash and contains following functions
@@ -294,6 +295,38 @@
                 return srcValue;
             }
         });
+    };
+</script>
+{% endcomment %}
+{% endblock %}
+{% block override_plugins_config %}
+{% comment %}
+<script>
+    // override the plugins configuration (pluginsConfig.json) used by the context creator of MapViewers
+    window.__GEONODE_CONFIG__.overridePluginsConfig = function(pluginsConfig, _) {
+        /*
+        _ is the same subset of lodash passed to overrideLocalConfig (see above)
+        */
+
+        // example: change the default WPS url of the GeoProcessing plugin
+        pluginsConfig.plugins.forEach(function(plugin) {
+            if (plugin.name === 'GeoProcessing') {
+                plugin.defaultConfig = _.merge({}, plugin.defaultConfig, {
+                    wpsUrl: '/geoserver/my_workspace/wps'
+                });
+            }
+        });
+
+        /*
+          this function must always return a valid plugins configuration: an object with a plugins array
+          - if it returns a falsy value the original pluginsConfig object is used,
+            including any change already applied to it in place (look at example above)
+          - if it throws an error the original pluginsConfig object is used
+            and the error is logged in the browser console
+          - any other value is used as is: an object without plugins shows only a minimal set of plugins
+            in the MapViewer configuration, while invalid values break it
+        */
+        return pluginsConfig;
     };
 </script>
 {% endcomment %}

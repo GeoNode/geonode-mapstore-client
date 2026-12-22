@@ -20,6 +20,9 @@
     "07-custom-resources-page": {
         "title": "Create a custom resources page"
     },
+    "08-override-plugins-config": {
+        "title": "Edit pluginsConfig.json via template override"
+    },
     "theme": {
         "title": "[tool] Theme variables generator"
     }
